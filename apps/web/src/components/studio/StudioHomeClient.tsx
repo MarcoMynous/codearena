@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
   Bot,
   Code2,
+  Loader2,
   Plus,
   Sparkles,
 } from "lucide-react";
@@ -35,7 +37,33 @@ const RECOMMENDED_PROBLEMS = [
 ];
 
 export function StudioHomeClient({ user, bots }: StudioHomeClientProps) {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createErr, setCreateErr] = useState<string | null>(null);
+
+  const handleCreateBot = async () => {
+    setCreating(true);
+    setCreateErr(null);
+    try {
+      const res = await fetch("/api/studio/bots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `GridBot ${bots.length + 1}`,
+          language: "javascript",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCreateErr(data.error || "Could not create bot.");
+      } else {
+        router.push(`/studio/gridpulse/${data.id}`);
+      }
+    } finally {
+      setCreating(false);
+    }
+  };
 
   return (
     <AppShell sectionLabel="Studio" user={user}>
@@ -211,19 +239,34 @@ def shortest_path(grid, start, goal):
 
       {/* My Autonomous Bots (Real Neon Data) */}
       <section id="my-bots" className="mt-7">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-[20px] font-bold">
             My Autonomous Bots
           </h2>
-          <span className="font-mono text-[11.5px] text-[#71717A]">
-            {bots.length} / {user.planTier === "FREE" ? 3 : 30} SAVED SLOTS
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11.5px] text-[#71717A]">
+              {bots.length} / {user.planTier === "FREE" ? 3 : 30} SAVED SLOTS
+            </span>
+            <button
+              type="button"
+              onClick={handleCreateBot}
+              disabled={creating}
+              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#F97316] px-3 text-[12px] font-semibold text-white hover:bg-[#EA580C] disabled:opacity-60"
+            >
+              {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              New JS Bot
+            </button>
+          </div>
         </div>
+        {createErr && (
+          <p className="mb-3 text-[12.5px] font-medium text-[#E11D48]">{createErr}</p>
+        )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {bots.map((bot) => (
-            <div
+            <Link
               key={bot.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E5E5E0] bg-white p-5"
+              href={`/studio/gridpulse/${bot.id}`}
+              className="flex flex-col justify-between rounded-2xl border border-[#E5E5E0] bg-white p-5 transition-colors hover:border-[#F97316]"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -246,11 +289,11 @@ def shortest_path(grid, start, goal):
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-[#EFECE6] pt-3 text-[12.5px]">
                 <span className="text-[#71717A]">GridPulse v1.0</span>
-                <span className="font-mono font-semibold text-[#111111]">
-                  IDE in Phase 1.3
+                <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#111111]">
+                  Open IDE <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

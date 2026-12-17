@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     "@codearena/game-core",
     "@codearena/auth",
     "@codearena/db",
+    "@codearena/sandbox-runner",
   ],
 };
 

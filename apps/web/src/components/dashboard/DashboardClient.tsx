@@ -29,14 +29,39 @@ interface DashboardClientProps {
     language: string;
     gameSlug: string;
   } | null;
+  botCount: number;
+  stats: {
+    matchesPlayed: number;
+    winRate: number | null;
+    botRating: number;
+    botMatchesPlayed: number;
+    botTier: string;
+  };
+  recentMatches: Array<{
+    id: string;
+    mode: string;
+    botName: string;
+    opponentLabel: string;
+    winner: string;
+    scoreA: number;
+    scoreB: number;
+    eloDelta: number;
+    eloAfter: number;
+  }>;
 }
 
-export function DashboardClient({ user, starterBot }: DashboardClientProps) {
+export function DashboardClient({
+  user,
+  starterBot,
+  botCount,
+  stats,
+  recentMatches,
+}: DashboardClientProps) {
   const milestones = [
     { label: "Create your Arena identity", done: true, href: "/dashboard" },
     { label: "Complete your first coding practice problem", done: false, href: "/studio" },
-    { label: "Build and test your first autonomous bot", done: Boolean(starterBot), href: "/studio" },
-    { label: "Complete your first competitive match", done: false, href: "/arena" },
+    { label: "Build and test your first autonomous bot", done: botCount > 0, href: starterBot ? `/studio/gridpulse/${starterBot.id}` : "/studio" },
+    { label: "Complete your first competitive match", done: recentMatches.length > 0 || stats.matchesPlayed > 0, href: "/arena" },
   ];
   const completedCount = milestones.filter((m) => m.done).length;
   const pct = Math.round((completedCount / milestones.length) * 100);
@@ -172,7 +197,9 @@ export function DashboardClient({ user, starterBot }: DashboardClientProps) {
                 Bot Battles · GridPulse
               </span>
               <span className="font-mono text-[11px] font-semibold text-[#71717A]">
-                UNRANKED · 0/5 PLACEMENTS
+                {stats.botTier === "Unranked"
+                  ? `UNRANKED · ${stats.botMatchesPlayed}/5 PLACEMENTS`
+                  : `${stats.botRating} ELO · ${stats.botTier.toUpperCase()}`}
               </span>
             </div>
 
@@ -247,15 +274,21 @@ export function DashboardClient({ user, starterBot }: DashboardClientProps) {
           <div className="font-mono text-[11px] uppercase text-[#71717A]">
             Matches Played
           </div>
-          <div className="mt-1.5 font-display text-[28px] font-bold">0</div>
+          <div className="mt-1.5 font-display text-[28px] font-bold">
+            {stats.matchesPlayed}
+          </div>
           <div className="text-[12px] text-[#71717A]">Season 01 ranked</div>
         </div>
         <div className="rounded-2xl border border-[#E5E5E0] bg-white p-5">
           <div className="font-mono text-[11px] uppercase text-[#71717A]">
             Win Rate
           </div>
-          <div className="mt-1.5 font-display text-[28px] font-bold">—</div>
-          <div className="text-[12px] text-[#71717A]">Not yet established</div>
+          <div className="mt-1.5 font-display text-[28px] font-bold">
+            {stats.winRate !== null ? `${stats.winRate}%` : "—"}
+          </div>
+          <div className="text-[12px] text-[#71717A]">
+            {stats.winRate !== null ? "Across ranked pools" : "Not yet established"}
+          </div>
         </div>
         <div className="rounded-2xl border border-[#E5E5E0] bg-white p-5">
           <div className="font-mono text-[11px] uppercase text-[#71717A]">
@@ -269,18 +302,20 @@ export function DashboardClient({ user, starterBot }: DashboardClientProps) {
             Active Bots
           </div>
           <div className="mt-1.5 font-display text-[28px] font-bold">
-            {starterBot ? 1 : 0}
+            {botCount}
           </div>
           <div className="text-[12px] text-[#71717A]">GridPulse workspace</div>
         </div>
       </section>
 
-      {/* Rating Progression Empty State + Continue Working (7/5 Split) */}
+      {/* Rating Progression / Recent Matches + Continue Working (7/5 Split) */}
       <section className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="rounded-2xl border border-[#E5E5E0] bg-white p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[19px] font-bold">
-              Competitive Performance
+              {recentMatches.length > 0
+                ? "Recent Competitive Matches"
+                : "Competitive Performance"}
             </h2>
             <Link
               href="/leaderboard"
@@ -289,23 +324,72 @@ export function DashboardClient({ user, starterBot }: DashboardClientProps) {
               View Ladder &rarr;
             </Link>
           </div>
-          <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E5E0] bg-[#FAF9F6] px-6 py-10 text-center">
-            <LineChart className="h-8 w-8 text-[#A1A1AA]" />
-            <h3 className="mt-3 font-display text-[16px] font-bold text-[#111111]">
-              Your competitive history starts with your first match.
-            </h3>
-            <p className="mt-1 max-w-[380px] text-[13px] text-[#52525B]">
-              Complete ranked Coding Duels or GridPulse battles to chart your
-              dual-series ELO progression over time.
-            </p>
-            <Link
-              href="/arena"
-              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111111] px-4 text-[12.5px] font-semibold text-white hover:bg-[#27272A]"
-            >
-              <PlayCircle className="h-4 w-4" />
-              Enter Arena
-            </Link>
-          </div>
+          {recentMatches.length > 0 ? (
+            <div className="mt-4 divide-y divide-[#EFECE6] rounded-xl border border-[#E5E5E0]">
+              {recentMatches.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[13px]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
+                        m.winner === "A"
+                          ? "bg-[#ECFDF5] text-[#059669]"
+                          : m.winner === "B"
+                            ? "bg-[#FFF1F2] text-[#E11D48]"
+                            : "bg-[#EFECE6] text-[#52525B]"
+                      }`}
+                    >
+                      {m.winner === "A" ? "WIN" : m.winner === "B" ? "LOSS" : "DRAW"}
+                    </span>
+                    <div>
+                      <strong className="text-[#111111]">{m.botName}</strong>
+                      <span className="mx-1.5 text-[#A1A1AA]">vs</span>
+                      <span className="text-[#52525B]">{m.opponentLabel}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 font-mono text-[12px]">
+                    <span>
+                      <strong className="text-[#F97316]">{m.scoreA}</strong>–
+                      <strong className="text-[#2563EB]">{m.scoreB}</strong>
+                    </span>
+                    {m.mode === "ranked" ? (
+                      <span
+                        className={
+                          m.eloDelta >= 0
+                            ? "font-semibold text-[#059669]"
+                            : "font-semibold text-[#E11D48]"
+                        }
+                      >
+                        {m.eloDelta >= 0 ? `+${m.eloDelta}` : m.eloDelta} ELO
+                      </span>
+                    ) : (
+                      <span className="text-[#71717A]">Casual</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E5E0] bg-[#FAF9F6] px-6 py-10 text-center">
+              <LineChart className="h-8 w-8 text-[#A1A1AA]" />
+              <h3 className="mt-3 font-display text-[16px] font-bold text-[#111111]">
+                Your competitive history starts with your first match.
+              </h3>
+              <p className="mt-1 max-w-[380px] text-[13px] text-[#52525B]">
+                Complete ranked Coding Duels or GridPulse battles to chart your
+                dual-series ELO progression over time.
+              </p>
+              <Link
+                href="/arena"
+                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111111] px-4 text-[12.5px] font-semibold text-white hover:bg-[#27272A]"
+              >
+                <PlayCircle className="h-4 w-4" />
+                Enter Arena
+              </Link>
+            </div>
+          )}
         </div>
 
         <div className="rounded-2xl border border-[#E5E5E0] bg-white p-6 lg:col-span-5">
@@ -324,7 +408,7 @@ export function DashboardClient({ user, starterBot }: DashboardClientProps) {
           <div className="mt-4 space-y-3">
             {starterBot && (
               <Link
-                href="/studio"
+                href={`/studio/gridpulse/${starterBot.id}`}
                 className="block rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-4 transition-colors hover:border-[#F97316]/60 hover:bg-white"
               >
                 <div className="flex items-center justify-between">

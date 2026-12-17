@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Trophy } from "lucide-react";
 import { getRankTier } from "@codearena/game-core";
@@ -16,28 +16,43 @@ interface PoolRating {
   draws: number;
 }
 
+export interface LiveStandingRow extends PoolRating {
+  userId: string;
+  handle: string;
+  countryCode: string;
+}
+
 interface LadderHomeClientProps {
   user: {
     handle: string;
     planTier: string;
   };
   ratings: PoolRating[];
+  standings: LiveStandingRow[];
 }
 
-const PREVIEW_PODIUM = [
-  { pos: "#2 GLOBAL", handle: "@bytehunter", country: "🇳🇬 Nigeria", tier: "Grandmaster", elo: "2,780", wr: "78.4% WR · 148 matches", first: false },
-  { pos: "#1 GLOBAL · LEGEND", handle: "@algorithmist", country: "🇳🇬 Nigeria", tier: "Legend", elo: "2,840", wr: "82.1% WR · 162 matches", first: true },
-  { pos: "#2 TIED", handle: "@kofi_graphs", country: "🇬🇭 Ghana", tier: "Grandmaster", elo: "2,780", wr: "76.9% WR · 134 matches", first: false },
-];
+const COUNTRY_LABELS: Record<string, string> = {
+  NG: "🇳🇬 Nigeria",
+  GH: "🇬🇭 Ghana",
+  US: "🇺🇸 United States",
+  GB: "🇬🇧 United Kingdom",
+  IN: "🇮🇳 India",
+  ZA: "🇿🇦 South Africa",
+};
 
-const PREVIEW_ROWS = [
-  { pos: "#4", handle: "@ada_dp", country: "🇳🇬", tier: "Master", elo: "2,690", matches: 118, wr: "74.6%", recent: "+18" },
-  { pos: "#5", handle: "@dev_sami", country: "🇬🇧", tier: "Master", elo: "2,645", matches: 109, wr: "72.5%", recent: "-11" },
-];
+const POOL_MAP = {
+  duel: "coding_duel:standard",
+  live: "bot:gridpulse:live",
+  auto: "bot:gridpulse:automated",
+} as const;
 
-export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
+export function LadderHomeClient({
+  user,
+  ratings,
+  standings,
+}: LadderHomeClientProps) {
   const [botPoolMode, setBotPoolMode] = useState<"live" | "auto">("live");
-  const [activeBoard, setActiveBoard] = useState<"duel" | "live" | "auto">("duel");
+  const [activeBoard, setActiveBoard] = useState<"duel" | "live" | "auto">("live");
   const [scope, setScope] = useState("Global");
 
   const findPool = (id: string): PoolRating =>
@@ -58,6 +73,43 @@ export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
 
   const duelTier = getRankTier(duelRating.rating, duelRating.matchesPlayed);
   const botTier = getRankTier(activeBot.rating, activeBot.matchesPlayed);
+
+  // Filter live Neon standings by pool & scope and assign standard tie ranks (#1, #2, #2, #4)
+  const rankedRows = useMemo(() => {
+    const targetPool = POOL_MAP[activeBoard];
+    const filtered = standings
+      .filter((s) => s.poolId === targetPool && s.matchesPlayed > 0)
+      .filter((s) => scope === "Global" || s.countryCode === scope)
+      .sort((a, b) => b.rating - a.rating || b.wins - a.wins);
+
+    let prevRating: number | null = null;
+    let currentRank = 0;
+    return filtered.map((row, index) => {
+      if (prevRating === null || row.rating < prevRating) {
+        currentRank = index + 1;
+        prevRating = row.rating;
+      }
+      const wr =
+        row.matchesPlayed > 0
+          ? `${((row.wins / row.matchesPlayed) * 100).toFixed(1)}%`
+          : "—";
+      const tier = getRankTier(row.rating, row.matchesPlayed);
+      return {
+        ...row,
+        rank: currentRank,
+        winRate: wr,
+        tier,
+      };
+    });
+  }, [standings, activeBoard, scope]);
+
+  const podium = rankedRows.slice(0, 3);
+  const activeMyRating = findPool(POOL_MAP[activeBoard]);
+  const activeMyTier = getRankTier(
+    activeMyRating.rating,
+    activeMyRating.matchesPlayed,
+  );
+  const userInTable = rankedRows.some((r) => r.handle === user.handle);
 
   return (
     <AppShell sectionLabel="Ladder" user={user}>
@@ -139,14 +191,14 @@ export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
             <div>
               <div className="flex items-baseline gap-2.5">
                 <span className="font-display text-[30px] font-bold leading-none">
-                  {duelTier === "Unranked" ? "—" : duelRating.rating}
+                  {duelRating.matchesPlayed > 0 ? duelRating.rating : "—"}
                 </span>
                 <span className="font-display text-[17px] font-bold text-[#52525B]">
                   {duelTier}
                 </span>
               </div>
               <div className="mt-1 font-mono text-[11.5px] text-[#71717A]">
-                Placements: {duelRating.matchesPlayed} / 5 completed
+                Placements: {Math.min(5, duelRating.matchesPlayed)} / 5 completed
               </div>
             </div>
           </div>
@@ -212,15 +264,16 @@ export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
             <div>
               <div className="flex items-baseline gap-2.5">
                 <span className="font-display text-[30px] font-bold leading-none">
-                  {botTier === "Unranked" ? "—" : activeBot.rating}
+                  {activeBot.matchesPlayed > 0 ? activeBot.rating : "—"}
                 </span>
                 <span className="font-display text-[17px] font-bold text-[#2563EB]">
                   {botTier}
                 </span>
               </div>
               <div className="mt-1 font-mono text-[11.5px] text-[#71717A]">
-                Placements: {activeBot.matchesPlayed} / 5 completed &middot; 1
-                active slot (all tiers)
+                {activeBot.matchesPlayed >= 5
+                  ? `${activeBot.wins}W · ${activeBot.losses}L · ${activeBot.draws}D · Peak ${activeBot.peakRating}`
+                  : `Placements: ${activeBot.matchesPlayed} / 5 completed · ${activeBot.wins}W-${activeBot.losses}L`}
               </div>
             </div>
           </div>
@@ -242,8 +295,8 @@ export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
           <div className="inline-flex rounded-lg bg-[#EFECE6] p-0.5">
             {(
               [
-                ["duel", "Coding Duels"],
                 ["live", "GridPulse Live"],
+                ["duel", "Coding Duels"],
                 ["auto", "GridPulse Automated"],
               ] as const
             ).map(([id, label]) => (
@@ -269,119 +322,164 @@ export function LadderHomeClient({ user, ratings }: LadderHomeClientProps) {
             className="h-8 rounded-lg border border-[#E5E5E0] bg-[#FAF9F6] px-2.5 text-[12px] font-semibold text-[#111111] outline-none"
           >
             <option value="Global">Scope: Global</option>
-            <option value="NG">Scope: 🇳🇬 Nigeria (Self-Declared)</option>
+            <option value="NG">Scope: 🇳🇬 Nigeria</option>
             <option value="GH">Scope: 🇬🇭 Ghana</option>
             <option value="US">Scope: 🇺🇸 United States</option>
+            <option value="GB">Scope: 🇬🇧 United Kingdom</option>
           </select>
         </div>
 
-        <span className="font-mono text-[11px] text-[#71717A]">
-          Preview Standings &middot; Standard Tie Ranking (#1, #2, #2, #4)
+        <span className="font-mono text-[11px] text-[#059669]">
+          ● Live Neon Standings &middot; Standard Tie Ranking (#1, #2, #2, #4)
         </span>
       </section>
 
-      {/* Top 3 Podium */}
-      <section className="mt-5 grid grid-cols-1 items-end gap-4 md:grid-cols-3">
-        {PREVIEW_PODIUM.map((p) => (
-          <div
-            key={p.handle}
-            className={`rounded-2xl bg-white p-5 text-center ${
-              p.first
-                ? "border-[1.5px] border-[#F97316] py-6 shadow-[0_14px_32px_-12px_rgba(249,115,22,0.22)]"
-                : "border border-[#E5E5E0]"
-            }`}
-          >
-            <span
-              className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                p.first
-                  ? "border-[#FED7AA] bg-[#FFF7ED] text-[#EA580C]"
-                  : "border-[#E5E5E0] bg-[#EFECE6] text-[#3F3F46]"
-              }`}
-            >
-              {p.pos}
-            </span>
-            <div className="mt-2 font-display text-[19px] font-bold">
-              {p.handle}
-            </div>
-            <div className="font-mono text-[11.5px] text-[#71717A]">
-              {p.country} &middot; {p.tier}
-            </div>
-            <div
-              className={`mt-2.5 font-display text-[30px] font-bold ${
-                p.first ? "text-[#EA580C]" : "text-[#111111]"
-              }`}
-            >
-              {p.elo}
-            </div>
-            <div className="font-mono text-[11px] text-[#059669]">{p.wr}</div>
-          </div>
-        ))}
-      </section>
+      {/* Top 3 Live Podium (when players exist in Neon for this pool) */}
+      {podium.length > 0 && (
+        <section className="mt-5 grid grid-cols-1 items-end gap-4 md:grid-cols-3">
+          {podium.map((p) => {
+            const isFirst = p.rank === 1;
+            const isMe = p.handle === user.handle;
+            return (
+              <div
+                key={p.userId}
+                className={`rounded-2xl bg-white p-5 text-center ${
+                  isFirst
+                    ? "border-[1.5px] border-[#F97316] py-6 shadow-[0_14px_32px_-12px_rgba(249,115,22,0.22)]"
+                    : "border border-[#E5E5E0]"
+                }`}
+              >
+                <span
+                  className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                    isFirst
+                      ? "border-[#FED7AA] bg-[#FFF7ED] text-[#EA580C]"
+                      : "border-[#E5E5E0] bg-[#EFECE6] text-[#3F3F46]"
+                  }`}
+                >
+                  #{p.rank} {scope === "Global" ? "GLOBAL" : scope}
+                </span>
+                <div className="mt-2 font-display text-[19px] font-bold">
+                  @{p.handle} {isMe && <span className="text-[#F97316]">(You)</span>}
+                </div>
+                <div className="font-mono text-[11.5px] text-[#71717A]">
+                  {COUNTRY_LABELS[p.countryCode] ?? p.countryCode} &middot;{" "}
+                  {p.tier}
+                </div>
+                <div
+                  className={`mt-2.5 font-display text-[30px] font-bold ${
+                    isFirst ? "text-[#EA580C]" : "text-[#111111]"
+                  }`}
+                >
+                  {p.rating}
+                </div>
+                <div className="font-mono text-[11px] text-[#059669]">
+                  {p.winRate} WR &middot; {p.matchesPlayed} match
+                  {p.matchesPlayed === 1 ? "" : "es"}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
-      {/* Ranking Table + Pinned Player Row */}
+      {/* Live Ranking Table */}
       <section className="mt-5 overflow-hidden rounded-2xl border border-[#E5E5E0] bg-white">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13.5px]">
-            <thead>
-              <tr className="border-b border-[#E5E5E0] bg-[#FAF9F6] font-mono text-[10.5px] uppercase text-[#71717A]">
-                <th className="px-4 py-3">Pos</th>
-                <th className="px-4 py-3">Competitor</th>
-                <th className="px-4 py-3">Tier</th>
-                <th className="px-4 py-3">Rating</th>
-                <th className="px-4 py-3">Matches</th>
-                <th className="px-4 py-3">Win Rate</th>
-                <th className="px-4 py-3">Recent</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFECE6]">
-              {PREVIEW_ROWS.map((row) => (
-                <tr key={row.handle}>
-                  <td className="px-4 py-3 font-mono font-bold">{row.pos}</td>
-                  <td className="px-4 py-3 font-semibold">
-                    {row.handle} <span className="ml-1">{row.country}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
-                      {row.tier}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-mono font-bold">{row.elo}</td>
-                  <td className="px-4 py-3 font-mono">{row.matches}</td>
-                  <td className="px-4 py-3 font-mono">{row.wr}</td>
-                  <td
-                    className={`px-4 py-3 font-mono font-semibold ${
-                      row.recent.startsWith("+")
-                        ? "text-[#059669]"
-                        : "text-[#E11D48]"
-                    }`}
-                  >
-                    {row.recent}
-                  </td>
+        {rankedRows.length === 0 ? (
+          <div className="px-6 py-12 text-center">
+            <Trophy className="mx-auto h-8 w-8 text-[#A1A1AA]" />
+            <h3 className="mt-3 font-display text-[18px] font-bold text-[#111111]">
+              No ranked competitors in this pool yet.
+            </h3>
+            <p className="mx-auto mt-1 max-w-[420px] text-[13.5px] text-[#52525B]">
+              Play your first ranked match in the Arena to claim #1 on the live
+              Season 01 Genesis leaderboard.
+            </p>
+            <Link
+              href="/arena"
+              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F97316] px-4 text-[13px] font-semibold text-white hover:bg-[#EA580C]"
+            >
+              Launch Ranked Match <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13.5px]">
+              <thead>
+                <tr className="border-b border-[#E5E5E0] bg-[#FAF9F6] font-mono text-[10.5px] uppercase text-[#71717A]">
+                  <th className="px-4 py-3">Pos</th>
+                  <th className="px-4 py-3">Competitor</th>
+                  <th className="px-4 py-3">Tier</th>
+                  <th className="px-4 py-3">Rating</th>
+                  <th className="px-4 py-3">W / L / D</th>
+                  <th className="px-4 py-3">Matches</th>
+                  <th className="px-4 py-3">Win Rate</th>
                 </tr>
-              ))}
-              {/* Pinned Current User Row */}
-              <tr className="bg-[#FFF7ED] font-semibold">
-                <td className="px-4 py-3 font-mono text-[#EA580C]">—</td>
-                <td className="px-4 py-3 text-[#111111]">
-                  @{user.handle} (You)
-                </td>
-                <td className="px-4 py-3">
-                  <span className="rounded-full border border-[#E5E5E0] bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#52525B]">
-                    {duelTier}
-                  </span>
-                </td>
-                <td className="px-4 py-3 font-mono">—</td>
-                <td className="px-4 py-3 font-mono">
-                  {duelRating.matchesPlayed} / 5
-                </td>
-                <td className="px-4 py-3 font-mono text-[#71717A]">—</td>
-                <td className="px-4 py-3 font-mono text-[11.5px] text-[#EA580C]">
-                  Unranked
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE6]">
+                {rankedRows.map((row) => {
+                  const isMe = row.handle === user.handle;
+                  return (
+                    <tr
+                      key={row.userId}
+                      className={isMe ? "bg-[#FFF7ED] font-semibold" : ""}
+                    >
+                      <td className="px-4 py-3 font-mono font-bold text-[#111111]">
+                        #{row.rank}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-[#111111]">
+                        @{row.handle}{" "}
+                        {isMe && (
+                          <span className="ml-1 font-mono text-[11px] text-[#EA580C]">
+                            (You)
+                          </span>
+                        )}
+                        <span className="ml-1.5 text-[12px] text-[#71717A]">
+                          {COUNTRY_LABELS[row.countryCode] ?? row.countryCode}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
+                          {row.tier}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-mono font-bold text-[#111111]">
+                        {row.rating}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[12px] text-[#52525B]">
+                        {row.wins}W · {row.losses}L · {row.draws}D
+                      </td>
+                      <td className="px-4 py-3 font-mono">{row.matchesPlayed}</td>
+                      <td className="px-4 py-3 font-mono text-[#059669]">
+                        {row.winRate}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!userInTable && (
+                  <tr className="bg-[#FFF7ED] font-semibold">
+                    <td className="px-4 py-3 font-mono text-[#EA580C]">—</td>
+                    <td className="px-4 py-3 text-[#111111]">
+                      @{user.handle} (You)
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full border border-[#E5E5E0] bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#52525B]">
+                        {activeMyTier}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-mono">—</td>
+                    <td className="px-4 py-3 font-mono text-[#71717A]">—</td>
+                    <td className="px-4 py-3 font-mono">
+                      {activeMyRating.matchesPlayed} / 5
+                    </td>
+                    <td className="px-4 py-3 font-mono text-[11.5px] text-[#EA580C]">
+                      Unranked
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </AppShell>
   );

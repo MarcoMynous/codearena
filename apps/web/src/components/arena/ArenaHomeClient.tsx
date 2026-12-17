@@ -13,13 +13,24 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
+import {
+  ArenaBattleStage,
+  type ArenaBotOption,
+  type ArenaMatchRecord,
+} from "@/components/arena/ArenaBattleStage";
 
 interface ArenaHomeClientProps {
   user: {
     handle: string;
     planTier: string;
   };
-  botCount: number;
+  bots: ArenaBotOption[];
+  recentMatches: ArenaMatchRecord[];
+  botLiveRating: {
+    rating: number;
+    matchesPlayed: number;
+    tier: string;
+  };
 }
 
 const UPCOMING_GAMES = [
@@ -28,9 +39,15 @@ const UPCOMING_GAMES = [
   { name: "Maze Runner", cat: "Pathfinding Speed Competition", status: "CONCEPT" },
 ];
 
-export function ArenaHomeClient({ user, botCount }: ArenaHomeClientProps) {
+export function ArenaHomeClient({
+  user,
+  bots,
+  recentMatches,
+  botLiveRating,
+}: ArenaHomeClientProps) {
   const [roomCode, setRoomCode] = useState("");
   const [roomNotice, setRoomNotice] = useState<string | null>(null);
+  const botCount = bots.length;
 
   return (
     <AppShell sectionLabel="Arena" user={user}>
@@ -72,13 +89,13 @@ export function ArenaHomeClient({ user, botCount }: ArenaHomeClientProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Link
-            href="/studio"
+          <a
+            href="#battle-stage"
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F97316] px-5 text-[13.5px] font-semibold text-white hover:bg-[#EA580C]"
           >
-            Prepare in Studio
+            Launch Bot Battle
             <ArrowRight className="h-4 w-4" />
-          </Link>
+          </a>
           <Link
             href="/leaderboard"
             className="inline-flex h-10 items-center rounded-xl border border-white/20 px-4 text-[13.5px] font-semibold text-white hover:bg-white/10"
@@ -87,6 +104,13 @@ export function ArenaHomeClient({ user, botCount }: ArenaHomeClientProps) {
           </Link>
         </div>
       </section>
+
+      {/* Playable Live Bot Battle Stage & Replay Viewer */}
+      <ArenaBattleStage
+        bots={bots}
+        initialMatches={recentMatches}
+        initialRating={botLiveRating}
+      />
 
       {/* Two Equal Primary Competition Cards */}
       <section className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">

@@ -44,3 +44,23 @@ export const playerRatings = pgTable(
     uniqueIndex("player_ratings_user_pool_idx").on(table.userId, table.poolId),
   ],
 );
+
+export const matches = pgTable("matches", {
+  id: text("id").primaryKey(),
+  mode: text("mode").notNull().default("ranked"), // ranked | casual
+  poolId: text("pool_id").notNull(),
+  gameSlug: text("game_slug").notNull().default("gridpulse"),
+  seed: integer("seed").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  botName: text("bot_name").notNull(),
+  opponentLabel: text("opponent_label").notNull(),
+  winner: text("winner").notNull(), // A | B | DRAW
+  scoreA: integer("score_a").notNull(),
+  scoreB: integer("score_b").notNull(),
+  eloBefore: integer("elo_before").notNull(),
+  eloAfter: integer("elo_after").notNull(),
+  eloDelta: integer("elo_delta").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

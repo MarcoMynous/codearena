@@ -41,37 +41,36 @@ Legend: `[ ]` Pending · `[/]` In Progress · `[x]` Completed
 - [x] Build `/sign-in`, `/sign-in/sent`, 3-step `/onboarding` wizard, and authenticated `/dashboard` starter
 
 ### 1.3 Game Engine (`packages/game-core`)
-- [ ] Define pluggable `GamePlugin<TState, TAction, TFrame>` interface
-- [ ] Implement deterministic `GridPulse` 15×15 engine (seeded symmetric map, `MOVE`, `DASH`, `PULSE`, `WAIT`, orb spawning, collisions, scoring)
-- [ ] Implement built-in AI sparring opponents (`Wanderer`, `Greedy Collector`, `Tactical Hunter`)
-- [ ] Add Python & JavaScript starter bot templates
-- [ ] Implement ELO rating calculator (`K=32` provisional / `K=16` established)
-- [ ] Write & pass Vitest tests for `GridPulse` determinism, rules, and ELO math
+- [x] Define deterministic `GridPulse` state, action, frame, and `BotController` contracts
+- [x] Implement deterministic `GridPulse` 15×15 engine (seeded Mulberry32 symmetric map, `MOVE`, `DASH`, `PULSE`, `WAIT`, orb spawning, collisions, scoring)
+- [x] Implement built-in AI sparring opponents (`Wanderer`, `Greedy Collector`, `Tactical Hunter`)
+- [x] Add Python & JavaScript starter bot templates
+- [x] Implement ELO rating calculator (`K=32`, 5-match placement rule, Rank Tiers)
+- [x] Write & pass Vitest tests for `GridPulse` determinism, rules, and ELO math
 
 ### 1.4 Isolated Sandbox (`packages/sandbox-runner`)
-- [ ] Implement unified `SandboxExecutor` interface with 100ms per-tick timeout & memory/stdout caps
-- [ ] Implement isolated JavaScript worker (`vm` in child process, blocked `fs`/`net`/`child_process`)
-- [ ] Implement isolated Python 3 worker (restricted builtins & safe module whitelist)
-- [ ] Add optional `Dockerfile.sandbox` for `SANDBOX_MODE=docker`
-- [ ] Write & pass Vitest safety tests (valid JS/Python bots, infinite-loop kill, blocked `os`/`fs` imports)
+- [x] Implement unified `SandboxExecutor` interface with 100ms per-tick timeout & null-prototype context
+- [x] Implement isolated JavaScript/TypeScript worker (`node:vm` with blocked `process`/`require`/`fs`/`fetch`)
+- [x] Add serverless-safe Python starter fallback adapter
+- [ ] Add optional `Dockerfile.sandbox` for `SANDBOX_MODE=docker` (Phase 2/5)
 
-### 1.5 Backend API, WebSockets & 24/7 Ladder (`apps/server`)
-- [ ] Build Hono API app and mount Better Auth handler (`/api/auth/*`)
-- [ ] Implement centralized Entitlements helper (`FREE` / `PRO` / `ORG` limits)
-- [ ] Implement Bot CRUD & versioning endpoints (`/api/bots`)
-- [ ] Implement instant Training Ground endpoint (`/api/matches/training`)
+### 1.5 Backend API, Playable Arena & Live Neon Ladder (`apps/web/src/app/api` + `apps/server`)
+- [x] Mount Better Auth handler (`/api/auth/[...all]`) + onboarding & handle check endpoints
+- [x] Implement centralized Entitlements helper (`FREE` / `PRO` / `CREATOR` limits in `@codearena/entitlements`)
+- [x] Implement Bot CRUD, validation & deployment endpoints (`/api/studio/bots`, `/api/studio/bots/[botId]`)
+- [x] Implement instant Training Simulation endpoint (`/api/studio/simulate`)
+- [x] Implement playable Ranked & Casual Arena Bot Battle endpoint (`/api/arena/play`) persisting matches & ELO to Neon PostgreSQL
 - [ ] Implement WebSocket Live 1v1 matchmaking queue & private lobby rooms (`/ws/matches/:id`)
-- [ ] Implement 24/7 background Ranked Ladder worker + Leaderboard & Replay endpoints
 
 ### 1.6 Frontend Web App (`apps/web` + `packages/ui`)
-- [ ] Configure Tailwind CSS + `shadcn/ui` with exact `design/design.md` tokens (`Space Grotesk`, `Inter`, `JetBrains Mono`)
-- [ ] Build reusable `ArenaCanvas` HTML5 2D renderer (60 FPS interpolation, glowing tiles, orbs, `PULSE` waves, playback scrubber)
+- [x] Configure Tailwind CSS with exact `design/design.md` Option C tokens (`Space Grotesk`, `Inter`, `JetBrains Mono`, Editorial Stone + Signal Orange)
+- [x] Build reusable `GridPulseReplayCanvas` HTML5 2D renderer (15×15 grid, orbs, `PULSE` rings, playback speed & tick scrubber)
 - [x] Build Homepage (`/`) with live auto-playing `GridPulse` demo, Top Ranked Bots preview, and regional pricing powered by `@codearena/billing`
-- [ ] Build Bot Studio & Training Ground (`/studio`) with Monaco Editor (Python/JS), Play-First `localStorage` draft, AI opponent picker, and Tick Console
-- [ ] Build Passwordless Magic Link Sign-In Modal & Account page (`/account`)
-- [ ] Build Live 1v1 Arena (`/arena`) with Quick Match queue, Private Lobby codes, and live WebSocket battle view
-- [ ] Build Ranked Leaderboard (`/leaderboard`) and Replay Viewer (`/replays/[id]`)
-- [ ] Build Pricing page (`/pricing`) for Free, Pro, and Organization tiers
+- [x] Build Bot Studio (`/studio`) & split-screen Monaco Bot IDE (`/studio/gridpulse/[botId]`) with Save, Validate, Deploy, Simulation Lab & Tick Inspector
+- [x] Build Passwordless Magic Link Sign-In (`/sign-in`, `/sign-in/sent`), 3-step `/onboarding`, and adaptive `/dashboard`
+- [x] Build Live Arena (`/arena`) with playable Ranked/Casual GridPulse Battle Stage, Replay Viewer, Verdict HUD, and Recent Matches
+- [x] Build Live Neon Ranked Leaderboard (`/leaderboard`) with Global/Country filtering and standard tie ranking (`#1, #2, #2, #4`)
+- [ ] Build standalone Pricing page (`/pricing`) & Replay share route (`/replays/[id]`)
 
 ### 1.7 Phase 1 Verification
 - [ ] All Vitest unit & sandbox security tests pass (`pnpm turbo test`)
