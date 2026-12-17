@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Arena — CodeArena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50: #F7F6F3; --stone-100: #F5F5F4; --stone-200: #E5E5E0; --white: #FFFFFF;
+    --ink-950: #111111; --neutral-700: #3F3F46; --neutral-500: #71717A; --neutral-300: #D4D4D8;
+    --orange-500: #F97316; --orange-600: #EA580C; --orange-200: #FED7AA; --orange-100: #FFF7ED;
+    --cobalt-600: #2563EB; --emerald-500: #10B981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--stone-50);
+    background-image: linear-gradient(to right, rgba(229,229,224,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,229,224,0.45) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif;
+    padding-bottom: 104px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Space Grotesk', sans-serif; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    height: 60px; background: rgba(247,246,243,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .top-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-950); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; }
+  .mode-tabs { display: flex; gap: 6px; background: var(--white); border: 1px solid var(--stone-200); border-radius: 9999px; padding: 4px; }
+  .mode-tab { padding: 5px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 600; color: var(--neutral-500); border: none; background: transparent; cursor: pointer; }
+  .mode-tab.active { background: var(--ink-950); color: #fff; }
+  .mode-tab.locked { opacity: 0.55; }
+
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 5px; }
+  .pill-orange { background: var(--orange-100); color: var(--orange-600); border: 1px solid var(--orange-200); }
+  .pill-emerald { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+  .pill-cobalt { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+  .pill-ink { background: var(--stone-100); color: var(--ink-950); border: 1px solid var(--stone-200); }
+
+  .btn { height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .btn-orange { background: var(--orange-500); color: #fff; }
+  .btn-ink { background: var(--ink-950); color: #fff; }
+  .btn-sec { background: var(--white); border-color: var(--stone-200); color: var(--ink-950); }
+
+  main { padding-top: 24px; }
+  .arena-grid { display: grid; grid-template-columns: 0.9fr 1.45fr; gap: 18px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(17,17,17,0.03); }
+  .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+  .code-room {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--stone-50); border: 1px dashed var(--neutral-300); border-radius: 9px;
+    padding: 10px 14px; margin: 12px 0;
+  }
+  .join-row { display: flex; gap: 8px; }
+  .join-input { flex: 1; height: 38px; border-radius: 8px; border: 1px solid var(--stone-200); padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  .spectate-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 9px; background: var(--stone-50); border: 1px solid var(--stone-200);
+    margin-bottom: 8px; font-size: 12.5px;
+  }
+  .spectate-row:last-child { margin-bottom: 0; }
+
+  /* Right Stage */
+  .stage-card { padding: 0; overflow: hidden; }
+  .stage-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--stone-200); background: var(--white);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .vs-banner {
+    padding: 14px 20px; background: var(--stone-50); border-bottom: 1px solid var(--stone-200);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  }
+  .player-box { display: flex; align-items: center; gap: 10px; }
+  .player-box.right { justify-content: flex-end; text-align: right; }
+  .p-av { width: 34px; height: 34px; border-radius: 9px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .tug-bar { height: 8px; border-radius: 9999px; background: var(--stone-200); overflow: hidden; display: flex; margin-top: 10px; }
+
+  .stage-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 230px;
+    gap: 18px;
+    align-items: center;
+    background: var(--white);
+  }
+  canvas#liveCanvas {
+    width: 390px; height: 390px; border-radius: 10px; border: 1px solid var(--stone-200); background: var(--stone-50);
+    display: block; margin: 0 auto;
+  }
+  .feed-box {
+    background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px;
+    padding: 14px; height: 390px; display: flex; flex-direction: column;
+  }
+  .feed-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--neutral-500); margin-bottom: 10px; }
+  .feed-item { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-700); padding: 7px 0; border-bottom: 1px solid var(--stone-200); line-height: 1.45; }
+
+  .floating-dock {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--stone-200); border-radius: 9999px; padding: 6px;
+    box-shadow: 0 18px 40px -10px rgba(17,17,17,0.18);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dock-item { height: 40px; padding: 0 15px; border-radius: 9999px; text-decoration: none; color: var(--neutral-700); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+  .dock-item.active { background: var(--ink-950); color: #fff; }
+  .dock-sep { width: 1px; height: 22px; background: var(--stone-200); margin: 0 4px; }
+  .dock-cta { height: 40px; padding: 0 15px; border-radius: 9999px; background: var(--orange-500); color: #fff; font-size: 13px; font-weight: 600; border: none; display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container top-inner">
+    <a href="../dashboard/dashboard.html" class="brand">
+      <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+        <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+        <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+        <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+      </svg>
+      CodeArena
+    </a>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active">1v1 Ranked</button>
+      <button class="mode-tab locked">3v3 Squads (P2)</button>
+      <button class="mode-tab locked">Coding Duels (P2)</button>
+    </div>
+
+    <span class="pill pill-emerald">● 42 PLAYERS ONLINE</span>
+  </div>
+</header>
+
+<main class="container">
+  <div class="arena-grid">
+    <!-- LEFT CONTROLS -->
+    <div class="col">
+      <div class="card">
+        <div class="card-title"><span>Quick Match 1v1</span><span class="pill pill-orange">EST. 8s</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F7F6F3;border:1px solid #E5E5E0;border-radius:9px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;">AlphaPulse v4</div>
+            <div class="mono" style="font-size:11px;color:#71717A;">PYTHON &middot; 1,482 ELO</div>
+          </div>
+          <button class="btn btn-sec" style="height:30px;font-size:11.5px;padding:0 10px;">Switch</button>
+        </div>
+        <button class="btn btn-orange" style="width:100%;height:42px;">Find Ranked Opponent &rarr;</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Private 1v1 Lobby</span><span class="pill pill-ink">UNRANKED</span></div>
+        <p style="font-size:12.5px;color:#71717A;">Share a room code to test bots head-to-head with a friend over WebSockets.</p>
+        <div class="code-room">
+          <strong class="mono" style="font-size:16px;letter-spacing:0.08em;">ARENA-7K2M</strong>
+          <button class="btn btn-sec" style="height:30px;font-size:11.5px;padding:0 10px;">Copy Link</button>
+        </div>
+        <div class="join-row">
+          <input class="join-input" placeholder="Enter room code..." />
+          <button class="btn btn-ink">Join</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Live Spectate</span><span class="mono" style="font-size:11px;color:#059669;">3 ACTIVE</span></div>
+        <div class="spectate-row">
+          <div><strong>@nova_bot</strong> vs <strong>@kuro_ai</strong><div class="mono" style="font-size:10.5px;color:#71717A;">Tick 092/150 &middot; 1,940 ELO</div></div>
+          <button class="btn btn-sec" style="height:28px;font-size:11px;padding:0 10px;">Watch</button>
+        </div>
+        <div class="spectate-row">
+          <div><strong>@synth_ops</strong> vs <strong>@vex_core</strong><div class="mono" style="font-size:10.5px;color:#71717A;">Tick 041/150 &middot; 1,620 ELO</div></div>
+          <button class="btn btn-sec" style="height:28px;font-size:11px;padding:0 10px;">Watch</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT LIVE MATCH STAGE -->
+    <div class="card stage-card">
+      <div class="stage-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="pill pill-emerald">● LIVE WEBSOCKET STREAM</span>
+          <span class="mono" style="font-size:12px;color:#71717A;">Match #4829 &middot; Seed #9104</span>
+        </div>
+        <span class="mono" style="font-size:12px;font-weight:700;">TICK 084 / 150</span>
+      </div>
+
+      <div class="vs-banner">
+        <div class="player-box">
+          <div class="p-av" style="background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;">M</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">@marco_dev <span class="pill pill-orange" style="padding:1px 6px;font-size:9.5px;">PY</span></div>
+            <div class="mono" style="font-size:11px;color:#71717A;">AlphaPulse v4 &middot; 1,482 ELO</div>
+          </div>
+        </div>
+        <div class="mono" style="text-align:center;">
+          <span style="font-size:20px;font-weight:700;color:#F97316;">52</span>
+          <span style="color:#71717A;margin:0 6px;">vs</span>
+          <span style="font-size:20px;font-weight:700;color:#2563EB;">39</span>
+        </div>
+        <div class="player-box right">
+          <div>
+            <div style="font-weight:700;font-size:14px;"><span class="pill pill-cobalt" style="padding:1px 6px;font-size:9.5px;">JS</span> @kuro_ai</div>
+            <div class="mono" style="font-size:11px;color:#71717A;">VectorSweep &middot; 1,510 ELO</div>
+          </div>
+          <div class="p-av" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">K</div>
+        </div>
+      </div>
+
+      <div class="stage-body">
+        <div>
+          <canvas id="liveCanvas" width="390" height="390"></canvas>
+          <div class="tug-bar">
+            <div style="width:57%;background:#F97316;"></div>
+            <div style="width:43%;background:#2563EB;"></div>
+          </div>
+        </div>
+
+        <div class="feed-box">
+          <div class="feed-title">LIVE MATCH TELEMETRY</div>
+          <div class="feed-item"><strong style="color:#F97316;">T084</strong> @marco_dev triggered <strong>PULSE</strong> (+5 tiles)</div>
+          <div class="feed-item"><strong style="color:#2563EB;">T082</strong> @kuro_ai used <strong>DASH_N</strong> (-2 energy)</div>
+          <div class="feed-item"><strong style="color:#059669;">T080</strong> New symmetric Energy Orbs spawned</div>
+          <div class="feed-item"><strong style="color:#F97316;">T077</strong> @marco_dev claimed orb at (7,3)</div>
+          <div class="feed-item" style="border:none;margin-top:auto;padding-top:12px;color:#71717A;">
+            Projected ELO if win:<br/>
+            <strong style="color:#059669;font-size:13px;">+17 ELO &rarr; 1,499</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="floating-dock">
+  <a href="../dashboard/dashboard.html" class="dock-item">Overview</a>
+  <a href="../studio/studio.html" class="dock-item">Studio</a>
+  <a href="#" class="dock-item active">Arena</a>
+  <a href="../ladder/ladder.html" class="dock-item">Ladder</a>
+  <div class="dock-sep"></div>
+  <button class="dock-cta">&#9654; Play 1v1</button>
+</nav>
+
+<script>
+  const c = document.getElementById('liveCanvas'), ctx = c.getContext('2d');
+  const N = 15, cell = c.width / N;
+  const walls = new Set(['7,5','7,6','7,7','7,8','7,9','3,7','11,7']);
+  for (let x=0; x<N; x++) for (let y=0; y<N; y++) {
+    const k = `${x},${y}`;
+    if (walls.has(k)) { ctx.fillStyle = '#3F3F46'; ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2); continue; }
+    const distA = x + y, distB = (N-1-x) + (N-1-y);
+    if (distA < 10) { ctx.fillStyle = 'rgba(249,115,22,0.22)'; ctx.strokeStyle = 'rgba(249,115,22,0.48)'; }
+    else if (distB < 9) { ctx.fillStyle = 'rgba(37,99,235,0.20)'; ctx.strokeStyle = 'rgba(37,99,235,0.45)'; }
+    else { ctx.fillStyle = '#F7F6F3'; ctx.strokeStyle = '#E5E5E0'; }
+    ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2); ctx.strokeRect(x*cell+1,y*cell+1,cell-2,cell-2);
+  }
+  [[7,3],[7,11],[4,10],[10,4]].forEach(([ox,oy]) => {
+    ctx.fillStyle='#10B981'; ctx.beginPath(); ctx.arc(ox*cell+cell/2, oy*cell+cell/2, 5, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.strokeStyle='rgba(249,115,22,0.8)'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(5*cell+cell/2, 4*cell+cell/2, cell*1.7, 0, Math.PI*2); ctx.stroke();
+  const bot = (x,y,col) => { ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x*cell+4,y*cell+4,cell-8,cell-8,5); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke(); };
+  bot(5,4,'#F97316'); bot(10,10,'#2563EB');
+</script>
+</body>
+</html>

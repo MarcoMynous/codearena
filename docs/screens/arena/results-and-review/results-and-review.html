@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Match Results & Review — CodeArena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50:#F7F6F3; --stone-100:#F5F5F4; --stone-200:#E5E5E0; --white:#FFFFFF;
+    --ink-950:#111111; --neutral-700:#3F3F46; --neutral-500:#71717A;
+    --orange-500:#F97316; --cobalt-600:#2563EB; --emerald-500:#10B981; --rose-600:#E11D48;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    min-height:100vh; background:var(--stone-50);
+    background-image:linear-gradient(to right, rgba(229,229,224,0.48) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,229,224,0.48) 1px, transparent 1px);
+    background-size:40px 40px; color:var(--ink-950); font-family:'Inter', sans-serif; padding-bottom:60px;
+  }
+  .mono { font-family:'JetBrains Mono', monospace; font-variant-numeric:tabular-nums; }
+  .display { font-family:'Space Grotesk', sans-serif; }
+  .container { max-width:1120px; margin:0 auto; padding:0 28px; }
+
+  header { height:60px; background:rgba(247,246,243,.9); border-bottom:1px solid var(--stone-200); display:flex; align-items:center; justify-content:space-between; padding:0 28px; }
+  .tabs { display:flex; gap:6px; background:#fff; border:1px solid var(--stone-200); border-radius:9999px; padding:4px; }
+  .t-btn { padding:5px 14px; border-radius:9999px; border:none; background:transparent; font-size:12.5px; font-weight:600; color:var(--neutral-500); cursor:pointer; }
+  .t-btn.active { background:var(--ink-950); color:#fff; }
+
+  main { padding-top:28px; }
+  .card { background:#fff; border:1px solid var(--stone-200); border-radius:14px; padding:24px; margin-bottom:18px; }
+  .pill { font-family:'JetBrains Mono', monospace; font-size:10.5px; font-weight:600; padding:3px 9px; border-radius:9999px; display:inline-flex; align-items:center; gap:5px; }
+  .pill-emerald { background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; }
+  .pill-orange { background:#FFF7ED; color:#EA580C; border:1px solid #FED7AA; }
+  .pill-cobalt { background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; }
+  .btn { height:38px; padding:0 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; }
+  .btn-orange { background:var(--orange-500); color:#fff; }
+  .btn-ink { background:var(--ink-950); color:#fff; }
+  .btn-sec { background:#fff; border-color:var(--stone-200); color:var(--ink-950); }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--neutral-500); padding:0 8px 10px 0; border-bottom:1px solid var(--stone-200); }
+  td { padding:11px 8px 11px 0; border-bottom:1px solid var(--stone-100); }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .view { display:none; }
+  .view.active { display:block; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../home/home.html" style="text-decoration:none;color:#111;font-family:'Space Grotesk',sans-serif;font-weight:700;">&larr; Return to Arena</a>
+  <div class="tabs">
+    <button class="t-btn active" id="bRes" onclick="show('res')">A13 &middot; Victory Results</button>
+    <button class="t-btn" id="bRev" onclick="show('rev')">A14 &middot; Solution Review</button>
+    <button class="t-btn" id="bRep" onclick="show('rep')">A15 &middot; Bot Replay</button>
+  </div>
+  <span class="mono" style="font-size:12px;color:#71717A;">Match #4829</span>
+</header>
+
+<main class="container">
+  <!-- A13: VICTORY RESULTS -->
+  <div class="view active" id="vRes">
+    <section class="card" style="text-align:center;border-top:4px solid #10B981;">
+      <span class="pill pill-emerald" style="margin-bottom:10px;">RANKED STANDARD CODING DUEL &middot; COMPLETED</span>
+      <h1 class="display" style="font-size:40px;letter-spacing:-0.03em;color:#059669;">VICTORY</h1>
+      <p style="font-size:15px;color:#3F3F46;margin:6px 0 18px;">Your solution passed every required test (12/12) before your opponent achieved a fully accepted submission.</p>
+
+      <div style="display:inline-flex;align-items:center;gap:18px;padding:14px 24px;border-radius:12px;background:#F7F6F3;border:1px solid #E5E5E0;margin-bottom:22px;">
+        <div><div class="mono" style="font-size:11px;color:#71717A;">RATING CHANGE</div><strong class="mono" style="font-size:22px;color:#059669;">+24 ELO</strong></div>
+        <div style="width:1px;height:30px;background:#E5E5E0;"></div>
+        <div><div class="mono" style="font-size:11px;color:#71717A;">UPDATED RATING</div><strong class="mono" style="font-size:22px;">1,240 &rarr; 1,264</strong></div>
+        <div style="width:1px;height:30px;background:#E5E5E0;"></div>
+        <div><div class="mono" style="font-size:11px;color:#71717A;">RANK</div><strong class="display" style="font-size:18px;">Silver II</strong></div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="../configuration/configuration.html" class="btn btn-orange">Find Next Match &rarr;</a>
+        <button class="btn btn-ink" onclick="show('rev')">Review Solution</button>
+        <button class="btn btn-sec">Request Rematch</button>
+        <a href="../../studio/studio.html" class="btn btn-sec">Retry in Studio</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="display" style="font-size:18px;margin-bottom:14px;">Performance Comparison &middot; Shortest Path in a Grid</h2>
+      <table>
+        <thead><tr><th>Metric</th><th>@alex_dev (You)</th><th>@algorithmist</th></tr></thead>
+        <tbody>
+          <tr><td>Best Official Score</td><td class="mono" style="color:#059669;font-weight:700;">12 / 12 Passed</td><td class="mono">9 / 12 Passed</td></tr>
+          <tr><td>Best-Score Timestamp</td><td class="mono">08:24</td><td class="mono">10:12</td></tr>
+          <tr><td>Official Submissions</td><td class="mono">3</td><td class="mono">4</td></tr>
+          <tr><td>Best Verdict</td><td><span class="pill pill-emerald">Accepted</span></td><td><span class="pill" style="background:#FFF1F2;color:#E11D48;">Wrong Answer</span></td></tr>
+          <tr><td>Rating Adjustment</td><td class="mono" style="color:#059669;font-weight:700;">+24 ELO</td><td class="mono" style="color:#E11D48;">&minus;24 ELO</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- A14: CODING SOLUTION REVIEW -->
+  <div class="view" id="vRev">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="display" style="font-size:18px;margin-bottom:12px;">Test Case Analysis (12/12)</h2>
+        <table>
+          <tbody>
+            <tr><td>Basic cases</td><td class="mono" style="color:#059669;font-weight:700;">3 / 3 passed</td></tr>
+            <tr><td>Boundary cases</td><td class="mono" style="color:#059669;font-weight:700;">3 / 3 passed</td></tr>
+            <tr><td>Large inputs (500&times;500)</td><td class="mono" style="color:#059669;font-weight:700;">4 / 4 passed</td></tr>
+            <tr><td>Edge cases</td><td class="mono" style="color:#059669;font-weight:700;">2 / 2 passed</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px;padding:14px;border-radius:10px;background:#F7F6F3;border:1px solid #E5E5E0;font-size:13px;">
+          <strong>Reference Approach:</strong> Breadth-First Search (BFS)<br/>
+          <span class="mono" style="font-size:12px;color:#71717A;">Reference Time: O(mn) &middot; Space: O(mn)</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="display" style="font-size:18px;margin-bottom:12px;">Your Submission Timeline</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <div style="padding:10px 12px;border-radius:8px;background:#F7F6F3;"><strong class="mono">02:15</strong> &middot; #1 Wrong Answer (4/12)</div>
+          <div style="padding:10px 12px;border-radius:8px;background:#F7F6F3;"><strong class="mono">05:42</strong> &middot; #2 Wrong Answer (8/12)</div>
+          <div style="padding:10px 12px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;"><strong class="mono">08:24</strong> &middot; #3 <strong style="color:#059669;">Accepted (12/12 · 42ms)</strong></div>
+        </div>
+        <a href="../../studio/studio.html" class="btn btn-ink" style="width:100%;margin-top:16px;">Open Copy in Studio &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- A15: BOT BATTLE REPLAY -->
+  <div class="view" id="vRep">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="pill pill-cobalt">GRIDPULSE REPLAY &middot; SEED #9104</span>
+          <h2 class="display" style="font-size:22px;margin-top:6px;">Territory Hunter v3 (84) vs GridMaster v2 (112)</h2>
+        </div>
+        <a href="../../studio/studio.html" class="btn btn-orange">Debug Tick 84 in Studio &rarr;</a>
+      </div>
+      <div style="padding:16px;border-radius:10px;background:#F7F6F3;border:1px solid #E5E5E0;margin-bottom:14px;">
+        <div class="mono" style="font-size:11.5px;color:#71717A;margin-bottom:8px;">REPLAY TIMELINE (TICK 0 — TICK 150) &middot; KEY EVENTS MARKED</div>
+        <input type="range" min="0" max="150" value="84" style="width:100%;accent-color:#F97316;" />
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:#71717A;margin-top:6px;">
+          <span>T000 Start</span>
+          <span style="color:#E11D48;font-weight:700;">● T084 Lead Change (Missed PULSE)</span>
+          <span>T150 Final (84–112)</span>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#3F3F46;">Action distribution: <strong>118 Move</strong> &middot; <strong>8 Dash</strong> &middot; <strong>5 Pulse</strong> &middot; <strong>19 Wait</strong> &middot; <strong>0 Timeouts</strong>.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+  function show(k) {
+    ['res','rev','rep'].forEach(id => document.getElementById('v'+id[0].toUpperCase()+id.slice(1)).classList.toggle('active', id===k));
+    document.getElementById('bRes').classList.toggle('active', k==='res');
+    document.getElementById('bRev').classList.toggle('active', k==='rev');
+    document.getElementById('bRep').classList.toggle('active', k==='rep');
+  }
+</script>
+</body>
+</html>

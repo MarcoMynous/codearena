@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — CodeArena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50: #F7F6F3; --stone-100: #F5F5F4; --stone-200: #E5E5E0; --white: #FFFFFF;
+    --ink-950: #111111; --neutral-700: #3F3F46; --neutral-500: #71717A; --neutral-300: #D4D4D8;
+    --orange-500: #F97316; --orange-600: #EA580C; --orange-200: #FED7AA; --orange-100: #FFF7ED;
+    --cobalt-600: #2563EB; --cobalt-100: #EFF6FF; --cobalt-200: #BFDBFE;
+    --emerald-500: #10B981; --amber-500: #F59E0B; --rose-600: #E11D48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: var(--stone-50);
+    background-image: linear-gradient(to right, rgba(229,229,224,0.48) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,229,224,0.48) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--ink-950);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-bottom: 120px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Space Grotesk', sans-serif; }
+  .container { max-width: 1360px; margin: 0 auto; padding: 0 32px; }
+
+  @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.5; } }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+  /* Sticky Top Utility Bar (60px) */
+  header {
+    position: sticky; top: 0; z-index: 40; height: 60px;
+    background: rgba(247, 246, 243, 0.90); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .top-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-950); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+  .search-trigger {
+    flex: 1; max-width: 340px; height: 36px; background: var(--white); border: 1px solid var(--stone-200);
+    border-radius: 9px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--neutral-500); cursor: pointer; transition: border-color 0.15s;
+  }
+  .search-trigger:hover { border-color: var(--neutral-300); color: var(--ink-950); }
+  .kbd { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--stone-100); border: 1px solid var(--stone-200); color: var(--neutral-500); }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--stone-200); background: var(--white);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; color: var(--ink-950);
+  }
+  .icon-btn:hover { background: var(--stone-100); }
+  .notif-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 9999px; background: var(--orange-500); color: #fff; font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+
+  .user-pill {
+    height: 36px; padding: 3px 10px 3px 4px; border-radius: 9999px; background: var(--white); border: 1px solid var(--stone-200);
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 9999px; background: var(--orange-100); border: 1px solid var(--orange-200);
+    color: var(--orange-600); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12.5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Prototype-only State Switcher Bar */
+  .proto-bar {
+    background: var(--ink-950); color: #fff; font-size: 11.5px; padding: 7px 0;
+  }
+  .proto-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .proto-pills { display: flex; gap: 6px; }
+  .proto-btn {
+    padding: 3px 10px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: transparent;
+    color: #D4D4D8; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; cursor: pointer;
+  }
+  .proto-btn.active { background: var(--orange-500); border-color: var(--orange-500); color: #fff; font-weight: 600; }
+
+  /* Reusable Pills & Buttons */
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 5px; }
+  .pill-orange { background: var(--orange-100); color: var(--orange-600); border: 1px solid var(--orange-200); }
+  .pill-cobalt { background: var(--cobalt-100); color: var(--cobalt-600); border: 1px solid var(--cobalt-200); }
+  .pill-emerald { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+  .pill-amber { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+  .pill-rose { background: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; }
+  .pill-ink { background: var(--stone-100); color: var(--ink-950); border: 1px solid var(--stone-200); }
+  .live-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--emerald-500); animation: pulseDot 2s infinite; }
+
+  .btn {
+    height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    text-decoration: none; transition: all 0.15s ease;
+  }
+  .btn-ink { background: var(--ink-950); color: #fff; }
+  .btn-ink:hover { background: #27272A; }
+  .btn-orange { background: var(--orange-500); color: #fff; }
+  .btn-orange:hover { background: var(--orange-600); }
+  .btn-cobalt { background: var(--cobalt-600); color: #fff; }
+  .btn-cobalt:hover { background: #1D4ED8; }
+  .btn-sec { background: var(--white); border-color: var(--stone-200); color: var(--ink-950); }
+  .btn-sec:hover { background: var(--stone-100); border-color: var(--neutral-300); }
+
+  main { padding-top: 28px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* Section 1: Welcome */
+  .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+  .kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--orange-600); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .welcome-row h1 { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  .welcome-sub { font-size: 14.5px; color: var(--neutral-700); margin-top: 4px; }
+
+  /* Rejoin Active Match Banner (State B) */
+  .rejoin-banner {
+    background: #ECFDF5; border: 1.5px solid #10B981; border-radius: 12px; padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* Section 2: Live Competition Strip */
+  .live-strip {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 11px; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 13px;
+  }
+
+  /* Section 3: Equal Dual Competitive Cards */
+  .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px; padding: 24px;
+    box-shadow: 0 1px 2px rgba(17,17,17,0.03); transition: border-color 0.16s, transform 0.16s;
+  }
+  .comp-card { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .comp-card:hover { border-color: var(--neutral-300); transform: translateY(-2px); }
+  .comp-top { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: center; }
+  .comp-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 6px; }
+  .comp-desc { font-size: 13.5px; color: var(--neutral-700); line-height: 1.5; }
+
+  /* Compact Technical Illustrations inside Dual Cards */
+  .mini-illu {
+    background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px; padding: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.55; color: var(--ink-950);
+  }
+  .cursor-blink { display: inline-block; width: 6px; height: 12px; background: var(--orange-500); vertical-align: middle; animation: blink 1s infinite; }
+  .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .mg { aspect-ratio: 1/1; border-radius: 3px; background: var(--white); border: 1px solid var(--stone-200); }
+  .mg-o { background: rgba(249,115,22,0.25); border-color: rgba(249,115,22,0.55); }
+  .mg-ob { background: #F97316; border-color: #EA580C; }
+  .mg-c { background: rgba(37,99,235,0.22); border-color: rgba(37,99,235,0.5); }
+  .mg-cb { background: #2563EB; border-color: #1D4ED8; }
+  .mg-e { background: #ECFDF5; border-color: #10B981; }
+
+  .rank-band {
+    display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 10px;
+    background: var(--stone-50); border: 1px solid var(--stone-200);
+  }
+  .emblem {
+    width: 48px; height: 48px; border-radius: 11px; background: var(--white); border: 1px solid var(--stone-200);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .prog-track { height: 7px; border-radius: 9999px; background: var(--stone-200); overflow: hidden; margin: 6px 0 4px; }
+  .prog-orange { height: 100%; background: var(--orange-500); border-radius: 9999px; }
+  .prog-cobalt { height: 100%; background: var(--cobalt-600); border-radius: 9999px; }
+  .comp-actions { display: flex; gap: 10px; }
+  .comp-actions .btn { flex: 1; }
+
+  /* Section 4: Personal Stats (4-card row) */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat-card { padding: 18px 20px; }
+  .stat-label { font-size: 12px; color: var(--neutral-500); font-weight: 500; display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; color: var(--ink-950); }
+  .stat-sub { font-size: 11.5px; color: var(--neutral-500); margin-top: 4px; }
+
+  /* 12-Col Split Sections (7 / 5) */
+  .split-7-5 { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: start; }
+  .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sec-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+
+  /* Chart Filters */
+  .seg { display: inline-flex; background: var(--stone-100); border: 1px solid var(--stone-200); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg button { padding: 4px 10px; border: none; background: transparent; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: var(--neutral-500); cursor: pointer; }
+  .seg button.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  /* Continue Working Items */
+  .work-item {
+    padding: 14px; border-radius: 10px; background: var(--stone-50); border: 1px solid var(--stone-200);
+    margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .work-item:last-child { margin-bottom: 0; }
+
+  /* Recent Matches Table */
+  table.matches { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.matches th { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--neutral-500); padding: 0 8px 10px 0; border-bottom: 1px solid var(--stone-200); }
+  table.matches td { padding: 12px 8px 12px 0; border-bottom: 1px solid var(--stone-100); vertical-align: middle; }
+  table.matches tr:last-child td { border-bottom: none; }
+
+  /* Daily Challenges & Achievements */
+  .quest { padding: 12px 14px; border-radius: 10px; background: var(--stone-50); border: 1px solid var(--stone-200); margin-bottom: 10px; }
+  .quest-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .ach-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--stone-200); }
+  .ach-chip { padding: 10px; border-radius: 9px; background: var(--stone-50); border: 1px solid var(--stone-200); text-align: center; font-size: 11px; }
+
+  /* Live Now + Upcoming Competitions */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .live-card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+
+  /* First-Time State A: Getting Started */
+  .milestone-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 20px; }
+  .ms-box { padding: 14px; border-radius: 10px; border: 1px solid var(--stone-200); background: var(--stone-50); font-size: 13px; }
+  .ms-box.done { background: #ECFDF5; border-color: #A7F3D0; }
+
+  /* Bottom-Center Floating Dock */
+  .floating-dock {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--stone-200); border-radius: 9999px; padding: 6px;
+    box-shadow: 0 18px 40px -10px rgba(17,17,17,0.18);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dock-item { height: 42px; padding: 0 16px; border-radius: 9999px; text-decoration: none; color: var(--neutral-700); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+  .dock-item:hover { background: var(--stone-100); color: var(--ink-950); }
+  .dock-item.active { background: var(--ink-950); color: #fff; }
+  .dock-sep { width: 1px; height: 22px; background: var(--stone-200); margin: 0 4px; }
+  .dock-cta { height: 42px; padding: 0 16px; border-radius: 9999px; background: var(--orange-500); color: #fff; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .dock-cta:hover { background: var(--orange-600); }
+
+  /* Modals & Popovers */
+  .overlay {
+    position: fixed; inset: 0; z-index: 70; background: rgba(17,17,17,0.32); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 540px; background: var(--white); border: 1px solid var(--stone-200);
+    border-radius: 16px; padding: 26px; box-shadow: 0 24px 48px -12px rgba(17,17,17,0.22);
+  }
+  .pick-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .pick-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 20px; }
+  .pick-card { text-align: left; padding: 14px; border-radius: 10px; border: 1.5px solid var(--stone-200); background: var(--white); cursor: pointer; }
+  .pick-card.selected { border-color: var(--orange-500); background: var(--orange-100); }
+
+  .notif-pop {
+    position: absolute; top: 44px; right: 0; width: 340px; background: var(--white);
+    border: 1px solid var(--stone-200); border-radius: 12px; padding: 14px;
+    box-shadow: 0 18px 36px -10px rgba(17,17,17,0.16); display: none; z-index: 60;
+  }
+  .notif-pop.open { display: block; }
+  .notif-item { padding: 10px; border-radius: 8px; background: var(--stone-50); margin-bottom: 8px; font-size: 12.5px; }
+
+  .state-view { display: none; }
+  .state-view.active { display: flex; flex-direction: column; gap: 28px; }
+
+  @media (max-width: 1024px) {
+    .dual-grid, .split-7-5, .grid-3, .milestone-list { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .comp-top { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- DEV PROTOTYPE STATE SWITCHER (Hidden in production — states are data-driven) -->
+<div class="proto-bar" id="protoBar">
+  <div class="container proto-inner">
+    <span class="mono">PROTOTYPE VIEWER &middot; Test Adaptive User States (Data-driven in Next.js)</span>
+    <div class="proto-pills">
+      <button class="proto-btn active" id="btnExp" onclick="setMode('returning')">State B/C: Returning &amp; Experienced</button>
+      <button class="proto-btn" id="btnNew" onclick="setMode('first-time')">State A: First-Time User</button>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY TOP UTILITY BAR -->
+<header>
+  <div class="container top-inner">
+    <a href="../landing-page/landing-page.html" class="brand">
+      <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+        <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+        <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+        <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+      </svg>
+      CodeArena
+    </a>
+
+    <button class="search-trigger" onclick="openCmd()">
+      <span>Search anything...</span>
+      <span class="kbd">&#8984;K</span>
+    </button>
+
+    <div class="top-right">
+      <span class="pill pill-amber">&#128293; 5d Streak</span>
+      <a href="../studio/studio-hub.html" class="btn btn-ink" style="height:36px;">+ New</a>
+      <button class="icon-btn" aria-label="Notifications" onclick="toggleNotifs()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge" id="notifCount">2</span>
+      </button>
+      <div class="user-pill">
+        <span class="avatar">A</span>
+        <span>@alex_dev</span>
+      </div>
+
+      <!-- NOTIFICATIONS POPOVER -->
+      <div class="notif-pop" id="notifPop">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;">Notifications</strong>
+          <button style="background:none;border:none;color:#F97316;font-size:11.5px;font-weight:600;cursor:pointer;" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="notif-item"><strong>Ladder Result:</strong> Territory Hunter beat @kuro_ai (+18 ELO) <div class="mono" style="font-size:10px;color:#71717A;margin-top:3px;">14m ago</div></div>
+        <div class="notif-item" style="margin-bottom:0;"><strong>Campus Cup:</strong> Round 3 bracket opens in 25 min <div class="mono" style="font-size:10px;color:#71717A;margin-top:3px;">1h ago</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== STATE B/C: RETURNING & EXPERIENCED ==================== -->
+  <div class="state-view active" id="viewReturning">
+    <!-- 1. WELCOME & PLAYER IDENTITY -->
+    <section class="welcome-row fade-in">
+      <div>
+        <div class="kicker">SEASON 01 / OVERVIEW &middot; LVL 14 &middot; 2,450 XP</div>
+        <h1>Welcome back, Alex.</h1>
+        <p class="welcome-sub">Pick up where you left off or find your next competitive challenge.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="pill pill-orange">Duels: Silver II (1,240)</span>
+        <span class="pill pill-cobalt">GridPulse: Gold III (1,380)</span>
+      </div>
+    </section>
+
+    <!-- REJOIN ACTIVE MATCH BANNER (Conditional) -->
+    <div class="rejoin-banner">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;">
+        <span class="live-dot"></span>
+        <span><strong>Your Coding Duel is still active.</strong> Rejoin to continue competing against @algorithmist (04:18 left).</span>
+      </div>
+      <a href="../arena/arena.html" class="btn btn-ink" style="height:34px;">Rejoin Match &rarr;</a>
+    </div>
+
+    <!-- 2. LIVE COMPETITION STRIP -->
+    <div class="live-strip">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pill pill-emerald"><span class="live-dot"></span>LIVE</span>
+        <span><strong>GridPulse Diamond Match</strong> &middot; <span class="mono">@bytehunter</span> vs <span class="mono">@stackwizard</span> &middot; Tick 112/150</span>
+      </div>
+      <a href="../arena/arena.html" class="btn btn-sec" style="height:30px;font-size:12px;">Spectate &rarr;</a>
+    </div>
+
+    <!-- 3. TWO EQUAL PRIMARY COMPETITIVE CARDS -->
+    <section class="dual-grid">
+      <!-- CARD 1: CODING DUELS -->
+      <article class="card comp-card">
+        <div class="comp-top">
+          <div>
+            <span class="pill pill-orange">CODING DUELS</span>
+            <h2 class="comp-title">Outcode your opponent.</h2>
+            <p class="comp-desc">Compete against other programmers in real-time algorithmic challenges evaluated on correctness, speed, and memory.</p>
+          </div>
+          <div class="mini-illu">
+            <div style="color:#71717A;margin-bottom:4px;">dp_path.py &middot; <span style="color:#059669;">12/12 passed</span></div>
+            <div><span style="color:#EA580C;">def</span> solve(grid):</div>
+            <div>&nbsp;&nbsp;dp = [[inf]*n]</div>
+            <div>&nbsp;&nbsp;<span style="color:#EA580C;">return</span> dp[-1][-1]<span class="cursor-blink"></span></div>
+          </div>
+        </div>
+
+        <div class="rank-band">
+          <div class="emblem">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2"><polygon points="12 2 19 6 19 14 12 22 5 14 5 6 12 2"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="display" style="font-size:15.5px;">Silver II &middot; <span class="mono">1,240 ELO</span></strong>
+              <span class="pill pill-emerald">+24 ELO</span>
+            </div>
+            <div class="prog-track"><div class="prog-orange" style="width:76%;"></div></div>
+            <div class="mono" style="font-size:11px;color:#71717A;">60 points to Silver I &middot; Independent Duel Rating</div>
+          </div>
+        </div>
+
+        <div class="comp-actions">
+          <a href="../arena/arena-lobby.html" class="btn btn-orange">Find a Duel &rarr;</a>
+          <a href="../studio/studio-hub.html" class="btn btn-sec">Practice</a>
+        </div>
+      </article>
+
+      <!-- CARD 2: BOT BATTLES -->
+      <article class="card comp-card">
+        <div class="comp-top">
+          <div>
+            <span class="pill pill-cobalt">BOT BATTLES</span>
+            <h2 class="comp-title">Let your code fight.</h2>
+            <p class="comp-desc">Build autonomous Python, JS, or TS bots and compete inside deterministic programmable arenas like GridPulse.</p>
+          </div>
+          <div class="mini-illu">
+            <div style="display:flex;justify-content:space-between;color:#71717A;margin-bottom:5px;"><span>GridPulse</span><span>Demo</span></div>
+            <div class="mini-grid">
+              <div class="mg mg-o"></div><div class="mg mg-o"></div><div class="mg"></div><div class="mg mg-e"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+              <div class="mg mg-o"></div><div class="mg mg-ob"></div><div class="mg mg-o"></div><div class="mg"></div><div class="mg"></div><div class="mg mg-c"></div><div class="mg mg-c"></div>
+              <div class="mg"></div><div class="mg"></div><div class="mg mg-e"></div><div class="mg"></div><div class="mg mg-c"></div><div class="mg mg-cb"></div><div class="mg mg-c"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rank-band">
+          <div class="emblem">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3" fill="#2563EB" fill-opacity="0.2"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="display" style="font-size:15.5px;">Gold III &middot; <span class="mono">1,380 ELO</span></strong>
+              <span class="pill pill-cobalt">GridPulse</span>
+            </div>
+            <div class="prog-track"><div class="prog-cobalt" style="width:62%;"></div></div>
+            <div class="mono" style="font-size:11px;color:#71717A;">120 points to Gold II &middot; 2 bots ready to compete</div>
+          </div>
+        </div>
+
+        <div class="comp-actions">
+          <a href="../arena/arena-lobby.html" class="btn btn-cobalt">Enter Battle &rarr;</a>
+          <a href="../studio/studio-hub.html" class="btn btn-sec">My Bots</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. PERSONAL PERFORMANCE STATISTICS -->
+    <section class="stats-row">
+      <div class="card stat-card"><div class="stat-label"><span>Matches played</span><span class="mono">S01</span></div><div class="stat-val">48</div><div class="stat-sub">22 Duels &middot; 26 Bot Battles</div></div>
+      <div class="card stat-card"><div class="stat-label"><span>Win rate</span><span class="mono" style="color:#059669;">Combined</span></div><div class="stat-val">64%</div><div class="stat-sub">31W &middot; 15L &middot; 2D</div></div>
+      <div class="card stat-card"><div class="stat-label"><span>Problems solved</span><span class="mono">Practice</span></div><div class="stat-val">32</div><div class="stat-sub">14 Easy &middot; 15 Med &middot; 3 Hard</div></div>
+      <div class="card stat-card"><div class="stat-label"><span>Active bots</span><span class="mono">Studio</span></div><div class="stat-val">3</div><div class="stat-sub">2 validated &middot; 1 deployed</div></div>
+    </section>
+
+    <!-- 5. COMPETITIVE PERFORMANCE CHART (7) + CONTINUE WORKING (5) -->
+    <section class="split-7-5">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Competitive Performance</h2>
+            <div class="mono" style="font-size:11.5px;color:#71717A;margin-top:2px;">
+              <span style="color:#F97316;">● Coding Duels (1,240)</span> &nbsp;&nbsp;
+              <span style="color:#2563EB;">● GridPulse Bot Battles (1,380)</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="seg">
+              <button class="active" onclick="filterChart('all', this)">All</button>
+              <button onclick="filterChart('duels', this)">Coding Duels</button>
+              <button onclick="filterChart('bots', this)">Bot Battles</button>
+            </div>
+            <div class="seg">
+              <button>7d</button>
+              <button class="active">30d</button>
+              <button>Season</button>
+            </div>
+          </div>
+        </div>
+
+        <svg style="width:100%;height:200px;" viewBox="0 0 640 200" fill="none">
+          <line x1="0" y1="30" x2="640" y2="30" stroke="#E5E5E0" stroke-dasharray="3 3"/>
+          <line x1="0" y1="90" x2="640" y2="90" stroke="#E5E5E0" stroke-dasharray="3 3"/>
+          <line x1="0" y1="150" x2="640" y2="150" stroke="#E5E5E0" stroke-dasharray="3 3"/>
+          <!-- Bot Battles (Cobalt) -->
+          <path id="lineBots" d="M10 135 L110 122 L210 112 L310 96 L410 104 L510 74 L625 48" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="dotBots" cx="625" cy="48" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+          <!-- Coding Duels (Signal Orange) -->
+          <path id="lineDuels" d="M10 158 L110 148 L210 152 L310 132 L410 118 L510 106 L625 88" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="dotDuels" cx="625" cy="88" r="5" fill="#F97316" stroke="#fff" stroke-width="2"/>
+        </svg>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--stone-100);">
+          <span class="mono" style="font-size:11px;color:#71717A;">Based on 48 completed ranked matches</span>
+          <a href="../ladder/ladder.html" class="mono" style="font-size:12px;color:#111;font-weight:600;text-decoration:none;">View Performance &rarr;</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Continue Working</h2>
+            <p style="font-size:12.5px;color:#71717A;">Pick up where you left off.</p>
+          </div>
+          <a href="../studio/studio-hub.html" class="mono" style="font-size:11.5px;color:#71717A;text-decoration:none;">Studio &rarr;</a>
+        </div>
+
+        <div class="work-item">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span class="pill pill-orange" style="padding:1px 6px;font-size:9.5px;">PROBLEM</span>
+              <strong style="font-size:14px;">Shortest Path in a Grid</strong>
+            </div>
+            <div class="mono" style="font-size:11px;color:#71717A;">Medium &middot; Graph Theory &middot; Python &middot; Saved 20m ago</div>
+          </div>
+          <a href="../studio/studio.html" class="btn btn-sec" style="height:32px;font-size:12px;">Resume</a>
+        </div>
+
+        <div class="work-item">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span class="pill pill-cobalt" style="padding:1px 6px;font-size:9.5px;">BOT</span>
+              <strong style="font-size:14px;">Territory Hunter</strong>
+            </div>
+            <div class="mono" style="font-size:11px;color:#71717A;">GridPulse &middot; Python &middot; Draft v4 / Deployed v3</div>
+            <div class="mono" style="font-size:10.5px;color:#059669;margin-top:3px;">&#10003; Last build passed (11.4ms avg)</div>
+          </div>
+          <a href="../studio/studio.html" class="btn btn-ink" style="height:32px;font-size:12px;">Resume</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RECENT MATCHES (7) + DAILY CHALLENGES & ACHIEVEMENTS (5) -->
+    <section class="split-7-5">
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Recent Matches</h2>
+          <a href="../ladder/ladder.html" class="mono" style="font-size:12px;color:#71717A;text-decoration:none;">Full history &rarr;</a>
+        </div>
+
+        <table class="matches">
+          <thead>
+            <tr><th>Mode &amp; Opponent</th><th>Summary</th><th>Result</th><th style="text-align:right;">Review</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-orange" style="padding:1px 6px;font-size:9.5px;">DUEL</span> <strong>@algorithmist</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:2px;">Dynamic Programming &middot; Ranked</div></td>
+              <td class="mono">12/12 tests</td>
+              <td><span class="pill pill-emerald">&#10003; Victory +24</span></td>
+              <td style="text-align:right;"><a href="../studio/studio.html" class="btn btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;">Review Solution</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cobalt" style="padding:1px 6px;font-size:9.5px;">BOT</span> <strong>@bytehunter</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:2px;">GridPulse &middot; Ranked Ladder</div></td>
+              <td class="mono">84 &ndash; 112</td>
+              <td><span class="pill pill-rose">&#10005; Defeat &minus;16</span></td>
+              <td style="text-align:right;"><a href="../arena/arena.html" class="btn btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;">Watch Replay</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cobalt" style="padding:1px 6px;font-size:9.5px;">BOT</span> <strong>@nova_bot</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:2px;">GridPulse &middot; Live 1v1</div></td>
+              <td class="mono">96 &ndash; 78</td>
+              <td><span class="pill pill-emerald">&#10003; Victory +18</span></td>
+              <td style="text-align:right;"><a href="../arena/arena.html" class="btn btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;">Watch Replay</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-orange" style="padding:1px 6px;font-size:9.5px;">DUEL</span> <strong>@kuro_ai</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:2px;">Graph Traversal &middot; Casual</div></td>
+              <td class="mono">10/10 tests</td>
+              <td><span class="pill pill-ink">Casual Win</span></td>
+              <td style="text-align:right;"><a href="../studio/studio.html" class="btn btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;">Review Solution</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Daily Challenges</h2>
+          <span class="mono" style="font-size:11px;color:#71717A;">Resets in 06:14</span>
+        </div>
+
+        <div class="quest">
+          <div class="quest-top"><span>Solve 2 practice problems</span><span class="mono" style="font-size:11px;color:#EA580C;">1/2 &middot; +100 XP</span></div>
+          <div class="prog-track"><div class="prog-orange" style="width:50%;"></div></div>
+        </div>
+        <div class="quest">
+          <div class="quest-top"><span>Win a GridPulse match</span><span class="mono" style="font-size:11px;color:#059669;">&#10003; +150 XP</span></div>
+          <div class="prog-track"><div style="width:100%;height:100%;background:#10B981;border-radius:9999px;"></div></div>
+        </div>
+
+        <div class="ach-row">
+          <div class="ach-chip"><strong style="display:block;">First Blood</strong><span class="mono" style="color:#059669;">Unlocked</span></div>
+          <div class="ach-chip"><strong style="display:block;">Bot Architect</strong><span class="mono" style="color:#059669;">Unlocked</span></div>
+          <div class="ach-chip"><strong style="display:block;">Rising Star</strong><span class="mono" style="color:#D97706;">Gold Tier</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LIVE NOW (SPECTATING) -->
+    <section>
+      <div class="sec-head">
+        <h2 class="sec-title">Live Now &middot; Public Spectating</h2>
+        <span class="pill pill-emerald"><span class="live-dot"></span>3 PUBLIC MATCHES</span>
+      </div>
+      <div class="grid-3">
+        <div class="card live-card">
+          <div style="display:flex;justify-content:space-between;"><span class="pill pill-cobalt">GRIDPULSE</span><span class="mono" style="font-size:11px;color:#71717A;">18 watching</span></div>
+          <div><strong>@bytehunter</strong> vs <strong>@stackwizard</strong><div class="mono" style="font-size:11.5px;color:#71717A;margin-top:4px;">Diamond &middot; Tick 112/150 &middot; 61–54</div></div>
+          <a href="../arena/arena.html" class="btn btn-sec" style="width:100%;height:34px;">Spectate Match</a>
+        </div>
+        <div class="card live-card">
+          <div style="display:flex;justify-content:space-between;"><span class="pill pill-orange">CODING DUEL</span><span class="mono" style="font-size:11px;color:#71717A;">9 watching</span></div>
+          <div><strong>@dp_master</strong> vs <strong>@synth_ops</strong><div class="mono" style="font-size:11.5px;color:#71717A;margin-top:4px;">Platinum &middot; 03:42 left &middot; 8/12 vs 7/12</div></div>
+          <a href="../arena/arena.html" class="btn btn-sec" style="width:100%;height:34px;">Spectate Duel</a>
+        </div>
+        <div class="card live-card">
+          <div style="display:flex;justify-content:space-between;"><span class="pill pill-cobalt">GRIDPULSE</span><span class="mono" style="font-size:11px;color:#71717A;">11 watching</span></div>
+          <div><strong>@nova_bot</strong> vs <strong>@vex_core</strong><div class="mono" style="font-size:11.5px;color:#71717A;margin-top:4px;">Master &middot; Tick 048/150 &middot; 32–29</div></div>
+          <a href="../arena/arena.html" class="btn btn-sec" style="width:100%;height:34px;">Spectate Match</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. UPCOMING COMPETITIONS & SCHOOL/ORG EVENTS -->
+    <section>
+      <div class="sec-head">
+        <h2 class="sec-title">Upcoming Competitions &amp; Organization Leagues</h2>
+        <span class="mono" style="font-size:11.5px;color:#71717A;">Public &amp; Private School / Team Events</span>
+      </div>
+      <div class="grid-3">
+        <div class="card live-card">
+          <div style="display:flex;justify-content:space-between;"><span class="pill pill-orange">PUBLIC CUP</span><span class="mono" style="font-size:11px;color:#71717A;">Sat 18:00 UTC</span></div>
+          <div><strong>Weekly Coding Duel Cup</strong><div style="font-size:12.5px;color:#71717A;margin-top:4px;">128 slots &middot; Single elimination algorithm bracket.</div></div>
+          <button class="btn btn-ink" style="width:100%;height:34px;">Register</button>
+        </div>
+        <div class="card live-card">
+          <div style="display:flex;justify-content:space-between;"><span class="pill pill-cobalt">CHAMPIONSHIP</span><span class="mono" style="font-size:11px;color:#71717A;">Next Friday</span></div>
+          <div><strong>GridPulse Season 1 Open</strong><div style="font-size:12.5px;color:#71717A;margin-top:4px;">Eligible: Any validated GridPulse bot &middot; 240 entered.</div></div>
+          <button class="btn btn-sec" style="width:100%;height:34px;">View Event</button>
+        </div>
+        <div class="card live-card" style="background:#111111;color:#fff;border-color:#111111;">
+          <div style="display:flex;justify-content:space-between;"><span class="pill" style="background:rgba(249,115,22,0.2);color:#FB923C;border:1px solid rgba(249,115,22,0.4);">ORG / SCHOOL</span><span class="mono" style="font-size:11px;color:#A1A1AA;">Round 3 Live</span></div>
+          <div><strong>CS2026 Campus Coding Cup</strong><div style="font-size:12.5px;color:#A1A1AA;margin-top:4px;">Private University League &middot; 64 student bots competing.</div></div>
+          <button class="btn btn-orange" style="width:100%;height:34px;">Open Org Bracket &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== STATE A: FIRST-TIME USER ==================== -->
+  <div class="state-view" id="viewFirstTime">
+    <section class="welcome-row fade-in">
+      <div>
+        <div class="kicker">SEASON 01 / GETTING STARTED</div>
+        <h1>Welcome to CodeArena, Alex.</h1>
+        <p class="welcome-sub">Your competitive programming journey starts here. Solve your first challenge, build your first bot, and discover what your code can do.</p>
+      </div>
+    </section>
+
+    <!-- GETTING STARTED MILESTONES -->
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px;">
+        <h2 class="sec-title">Getting Started</h2>
+        <span class="pill pill-orange">1 of 4 milestones completed</span>
+      </div>
+      <div class="prog-track"><div class="prog-orange" style="width:25%;"></div></div>
+      <div class="milestone-list">
+        <div class="ms-box done"><strong style="display:block;margin-bottom:4px;color:#059669;">&#10003; 1. Arena Identity</strong><span>Handle @alex_dev claimed</span></div>
+        <div class="ms-box"><strong style="display:block;margin-bottom:4px;">2. First Practice Problem</strong><span>Run &amp; pass sample tests &rarr;</span></div>
+        <div class="ms-box"><strong style="display:block;margin-bottom:4px;">3. First Autonomous Bot</strong><span>Test a GridPulse bot vs AI &rarr;</span></div>
+        <div class="ms-box"><strong style="display:block;margin-bottom:4px;">4. First Competitive Match</strong><span>Complete 1 Duel or Bot Battle</span></div>
+      </div>
+
+      <!-- TWO EQUAL INTERACTIVE TUTORIAL PATHS -->
+      <div class="dual-grid">
+        <div class="card" style="background:var(--stone-50);">
+          <span class="pill pill-orange" style="margin-bottom:8px;">INTERACTIVE TUTORIAL</span>
+          <h3 class="display" style="font-size:19px;margin-bottom:6px;">Your first Coding Duel</h3>
+          <p style="font-size:13px;color:#3F3F46;margin-bottom:14px;">Learn how to read prompts, run sample test cases, submit solutions, and see how automatic grading and ELO work.</p>
+          <div style="display:flex;gap:8px;">
+            <a href="../studio/studio.html" class="btn btn-orange">Start coding tutorial &rarr;</a>
+            <button class="btn btn-sec" onclick="setMode('returning')">Skip</button>
+          </div>
+        </div>
+        <div class="card" style="background:var(--stone-50);">
+          <span class="pill pill-cobalt" style="margin-bottom:8px;">INTERACTIVE TUTORIAL</span>
+          <h3 class="display" style="font-size:19px;margin-bottom:6px;">Build your first autonomous bot</h3>
+          <p style="font-size:13px;color:#3F3F46;margin-bottom:14px;">Learn how `decide(state)` controls movement and energy in GridPulse, simulate vs built-in AI, and deploy your bot.</p>
+          <div style="display:flex;gap:8px;">
+            <a href="../studio/studio-hub.html" class="btn btn-cobalt">Start bot tutorial &rarr;</a>
+            <button class="btn btn-sec" onclick="setMode('returning')">Skip</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW-USER UNRANKED COMPETITIVE CARDS -->
+    <section class="dual-grid">
+      <article class="card comp-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="pill pill-orange">CODING DUELS</span><span class="pill pill-ink">UNRANKED</span></div>
+          <h2 class="comp-title">Outcode your opponent.</h2>
+          <p class="comp-desc">Race head-to-head on timed algorithmic problems with live automated grading.</p>
+        </div>
+        <div class="comp-actions">
+          <a href="../studio/studio.html" class="btn btn-orange">Start Practice</a>
+          <a href="../arena/arena-lobby.html" class="btn btn-sec">Find First Duel</a>
+        </div>
+      </article>
+      <article class="card comp-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="pill pill-cobalt">BOT BATTLES</span><span class="pill pill-ink">UNRANKED &middot; GRIDPULSE</span></div>
+          <h2 class="comp-title">Let your code fight.</h2>
+          <p class="comp-desc">Create and validate your first GridPulse bot to unlock ranked Bot Battle matchmaking.</p>
+        </div>
+        <div class="comp-actions">
+          <a href="../studio/studio-hub.html" class="btn btn-cobalt">Create First Bot</a>
+          <a href="../studio/studio.html" class="btn btn-sec">View Tutorial</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- HONEST EMPTY STATE (NO FAKE CHARTS) -->
+    <section class="card" style="text-align:center;padding:36px;">
+      <h3 class="display" style="font-size:19px;margin-bottom:6px;">Your competitive history starts with your first match.</h3>
+      <p style="font-size:13.5px;color:#71717A;max-width:480px;margin:0 auto 18px;">Once you complete a Coding Duel or Bot Battle, your independent ELO ratings, win rate, and performance charts will appear here automatically.</p>
+      <button class="btn btn-ink" onclick="openQuickPlay()">Open Quick Play &rarr;</button>
+    </section>
+  </div>
+
+</main>
+
+<!-- FLOATING BOTTOM-CENTER NAVIGATION DOCK -->
+<nav class="floating-dock" aria-label="Primary Navigation">
+  <a href="#" class="dock-item active">Overview</a>
+  <a href="../studio/studio-hub.html" class="dock-item">Studio</a>
+  <a href="../arena/arena-lobby.html" class="dock-item">Arena</a>
+  <a href="../ladder/ladder.html" class="dock-item">Ladder</a>
+  <div class="dock-sep"></div>
+  <button class="dock-cta" onclick="openQuickPlay()">&#9654; Quick Play</button>
+</nav>
+
+<!-- QUICK PLAY MODAL -->
+<div class="overlay" id="qpModal" onclick="if(event.target===this) closeOverlays()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <h2 class="display" style="font-size:21px;">Quick Play</h2>
+      <button class="icon-btn" style="width:30px;height:30px;" onclick="closeOverlays()">&times;</button>
+    </div>
+    <p style="font-size:13px;color:#71717A;">Step 1: Choose your competitive mode.</p>
+    <div class="pick-2">
+      <button class="pick-card selected" onclick="selectInGroup(this)">
+        <span class="pill pill-orange" style="margin-bottom:6px;">CODING DUEL</span>
+        <strong style="display:block;font-size:14.5px;margin-bottom:3px;">Coding Duel</strong>
+        <span style="font-size:12px;color:#71717A;">Solve algorithmic challenges live against another developer.</span>
+      </button>
+      <button class="pick-card" onclick="selectInGroup(this)">
+        <span class="pill pill-cobalt" style="margin-bottom:6px;">BOT BATTLE</span>
+        <strong style="display:block;font-size:14.5px;margin-bottom:3px;">Bot Battle</strong>
+        <span style="font-size:12px;color:#71717A;">Deploy your autonomous bot into GridPulse.</span>
+      </button>
+    </div>
+
+    <p style="font-size:13px;color:#71717A;">Step 2: Choose competition format.</p>
+    <div class="pick-3">
+      <button class="pick-card selected" onclick="selectInGroup(this)"><strong style="display:block;font-size:13px;">Ranked</strong><span style="font-size:11px;color:#71717A;">Affects ELO</span></button>
+      <button class="pick-card" onclick="selectInGroup(this)"><strong style="display:block;font-size:13px;">Casual</strong><span style="font-size:11px;color:#71717A;">Zero ELO risk</span></button>
+      <button class="pick-card" onclick="selectInGroup(this)"><strong style="display:block;font-size:13px;">Private</strong><span style="font-size:11px;color:#71717A;">Invite friend</span></button>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-sec" onclick="closeOverlays()">Cancel</button>
+      <a href="../arena/arena-lobby.html" class="btn btn-ink">Continue to Arena &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL SEARCH COMMAND PALETTE (Cmd+K) -->
+<div class="overlay" id="cmdModal" onclick="if(event.target===this) closeOverlays()">
+  <div class="modal" style="padding:18px;">
+    <input id="cmdInput" placeholder="Search problems, bots, players, competitions..." style="width:100%;height:42px;border:1px solid #E5E5E0;border-radius:9px;padding:0 14px;font-size:14px;outline:none;margin-bottom:14px;" />
+    <div class="mono" style="font-size:10.5px;color:#71717A;margin-bottom:6px;">QUICK NAVIGATION</div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+      <a href="../studio/studio.html" style="padding:8px 10px;border-radius:8px;background:#F7F6F3;text-decoration:none;color:#111;display:flex;justify-content:space-between;"><span>Resume: Territory Hunter (GridPulse)</span><span class="mono" style="color:#71717A;">Studio</span></a>
+      <a href="../arena/arena-lobby.html" style="padding:8px 10px;border-radius:8px;background:#F7F6F3;text-decoration:none;color:#111;display:flex;justify-content:space-between;"><span>Enter 1v1 Coding Duel or Bot Battle</span><span class="mono" style="color:#71717A;">Arena</span></a>
+      <a href="../ladder/ladder.html" style="padding:8px 10px;border-radius:8px;background:#F7F6F3;text-decoration:none;color:#111;display:flex;justify-content:space-between;"><span>View Season 1 Global Standings</span><span class="mono" style="color:#71717A;">Ladder</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setMode(mode) {
+    document.getElementById('viewReturning').classList.toggle('active', mode === 'returning');
+    document.getElementById('viewFirstTime').classList.toggle('active', mode === 'first-time');
+    document.getElementById('btnExp').classList.toggle('active', mode === 'returning');
+    document.getElementById('btnNew').classList.toggle('active', mode === 'first-time');
+  }
+  function filterChart(mode, btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('lineDuels').style.opacity = (mode === 'all' || mode === 'duels') ? '1' : '0.12';
+    document.getElementById('dotDuels').style.opacity = (mode === 'all' || mode === 'duels') ? '1' : '0.12';
+    document.getElementById('lineBots').style.opacity = (mode === 'all' || mode === 'bots') ? '1' : '0.12';
+    document.getElementById('dotBots').style.opacity = (mode === 'all' || mode === 'bots') ? '1' : '0.12';
+  }
+  function openQuickPlay() { document.getElementById('qpModal').classList.add('open'); }
+  function openCmd() { document.getElementById('cmdModal').classList.add('open'); setTimeout(() => document.getElementById('cmdInput').focus(), 40); }
+  function closeOverlays() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open')); }
+  function toggleNotifs() { document.getElementById('notifPop').classList.toggle('open'); }
+  function markAllRead() { document.getElementById('notifCount').style.display = 'none'; document.getElementById('notifPop').classList.remove('open'); }
+  function selectInGroup(btn) { btn.parentElement.querySelectorAll('.pick-card').forEach(c => c.classList.remove('selected')); btn.classList.add('selected'); }
+
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') { closeOverlays(); document.getElementById('notifPop').classList.remove('open'); }
+  });
+
+  const qp = new URLSearchParams(window.location.search);
+  if (qp.get('state') === 'first-time') setMode('first-time');
+  if (qp.get('hideProto') === '1') document.getElementById('protoBar').style.display = 'none';
+</script>
+</body>
+</html>

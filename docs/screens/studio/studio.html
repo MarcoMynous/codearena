@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bot Studio & Training Ground — CodeArena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50: #F7F6F3; --stone-100: #F5F5F4; --stone-200: #E5E5E0; --white: #FFFFFF;
+    --ink-950: #111111; --neutral-700: #3F3F46; --neutral-500: #71717A; --neutral-300: #D4D4D8;
+    --orange-500: #F97316; --orange-600: #EA580C; --orange-200: #FED7AA; --orange-100: #FFF7ED;
+    --cobalt-600: #2563EB; --emerald-500: #10B981; --amber-500: #F59E0B; --rose-600: #E11D48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--stone-50);
+    color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif;
+    padding-bottom: 92px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Space Grotesk', sans-serif; }
+
+  /* Top Utility Bar */
+  header {
+    height: 56px;
+    padding: 0 20px;
+    background: rgba(247,246,243,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-950); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; }
+  .toolbar-mid { display: flex; align-items: center; gap: 8px; }
+  .select-pill {
+    height: 34px; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--stone-200); background: var(--white);
+    font-size: 12.5px; font-weight: 600; color: var(--ink-950);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn {
+    height: 34px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-orange { background: var(--orange-500); color: #fff; }
+  .btn-ink { background: var(--ink-950); color: #fff; }
+  .btn-sec { background: var(--white); border-color: var(--stone-200); color: var(--ink-950); }
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; }
+  .pill-orange { background: var(--orange-100); color: var(--orange-600); border: 1px solid var(--orange-200); }
+  .pill-emerald { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+  .pill-cobalt { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+
+  /* Split Studio Layout */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1.02fr 1.08fr;
+    gap: 14px;
+    padding: 14px 20px;
+    max-width: 1440px;
+    margin: 0 auto;
+    height: calc(100vh - 150px);
+    min-height: 760px;
+  }
+
+  .pane {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(17,17,17,0.04);
+  }
+  .pane-head {
+    height: 44px;
+    padding: 0 14px;
+    background: var(--stone-50);
+    border-bottom: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .lang-tabs { display: flex; background: var(--stone-100); border: 1px solid var(--stone-200); border-radius: 7px; padding: 2px; }
+  .lang-tab {
+    padding: 4px 10px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
+    border: none; background: transparent; color: var(--neutral-500); cursor: pointer;
+  }
+  .lang-tab.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  /* Code Editor Mock */
+  .editor-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.72;
+    overflow: auto;
+    background: var(--white);
+  }
+  .gutter {
+    background: var(--stone-50);
+    border-right: 1px solid var(--stone-100);
+    padding: 14px 8px;
+    text-align: right;
+    color: var(--neutral-500);
+    user-select: none;
+  }
+  .code-area { padding: 14px 16px; white-space: pre; color: var(--ink-950); }
+  .kw { color: #EA580C; font-weight: 600; }
+  .fn { color: #2563EB; }
+  .str { color: #059669; }
+  .cm { color: #94A3B8; font-style: italic; }
+  .num { color: #7C3AED; }
+
+  .editor-foot {
+    padding: 12px 14px;
+    background: var(--stone-50);
+    border-top: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .diag-bar {
+    height: 30px;
+    padding: 0 14px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--stone-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--neutral-500);
+  }
+
+  /* Right Pane: Arena + Playback + Tick Console */
+  .hud-strip {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--stone-200);
+    background: var(--white);
+  }
+  .hud-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .energy-pips { display: inline-flex; gap: 3px; margin-left: 8px; }
+  .pip { width: 8px; height: 8px; border-radius: 2px; background: var(--stone-200); }
+  .pip.on { background: var(--emerald-500); }
+  .tug-bar { width: 100%; height: 8px; border-radius: 9999px; background: var(--stone-200); overflow: hidden; display: flex; }
+
+  .canvas-stage {
+    flex: 1;
+    background: var(--stone-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    position: relative;
+  }
+  canvas#arenaCanvas {
+    width: 390px;
+    height: 390px;
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px -8px rgba(17,17,17,0.08);
+  }
+  .coord-badge {
+    position: absolute;
+    bottom: 16px; right: 18px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--stone-200);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--neutral-700);
+  }
+
+  .playback-bar {
+    padding: 10px 14px;
+    background: var(--white);
+    border-top: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scrubber { flex: 1; accent-color: var(--orange-500); }
+
+  .console-box {
+    height: 155px;
+    border-top: 1px solid var(--stone-200);
+    background: var(--stone-50);
+    display: flex;
+    flex-direction: column;
+  }
+  .console-head {
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--stone-200);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--neutral-500);
+    background: var(--white);
+  }
+  .console-lines {
+    padding: 8px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    overflow-y: auto;
+    color: var(--neutral-700);
+  }
+
+  /* Bottom Floating Dock */
+  .floating-dock {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--stone-200); border-radius: 9999px; padding: 6px;
+    box-shadow: 0 18px 40px -10px rgba(17,17,17,0.18);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dock-item {
+    height: 40px; padding: 0 15px; border-radius: 9999px; text-decoration: none;
+    color: var(--neutral-700); font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .dock-item.active { background: var(--ink-950); color: var(--white); }
+  .dock-sep { width: 1px; height: 22px; background: var(--stone-200); margin: 0 4px; }
+  .dock-cta { height: 40px; padding: 0 15px; border-radius: 9999px; background: var(--orange-500); color: #fff; font-size: 13px; font-weight: 600; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../dashboard/dashboard.html" class="brand">
+    <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+      <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+      <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+      <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+      <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+    </svg>
+    CodeArena
+  </a>
+
+  <div class="toolbar-mid">
+    <div class="select-pill"><strong>AlphaPulse v4</strong> <span style="color:#71717A;">&#9662;</span></div>
+    <div class="select-pill mono" style="font-size:11.5px;">GridPulse 1v1</div>
+    <span class="pill pill-emerald">● Saved 12s ago</span>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="btn btn-sec">Templates</button>
+    <button class="btn btn-ink">Deploy to Ladder</button>
+  </div>
+</header>
+
+<main class="studio-grid">
+  <!-- LEFT PANE: MONACO IDE -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="lang-tabs">
+        <button class="lang-tab active">Python 3.12</button>
+        <button class="lang-tab">JavaScript</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;" class="mono">
+        <span style="font-size:11px;color:#71717A;">bot.py</span>
+        <span class="pill pill-orange">100ms LIMIT</span>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <div class="gutter">1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12<br/>13<br/>14<br/>15<br/>16<br/>17<br/>18<br/>19<br/>20<br/>21<br/>22</div>
+      <div class="code-area"><span class="cm"># AlphaPulse v4 — Territory &amp; Energy Control (GridPulse 1v1)</span>
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="kw">def</span> <span class="fn">decide</span>(state):
+    me = state[<span class="str">"self"</span>]
+    opp = state[<span class="str">"opponents"</span>][<span class="num">0</span>]
+    orbs = state[<span class="str">"orbs"</span>]
+
+    <span class="cm"># Trigger 3x3 PULSE burst when energy &gt;= 3 near contested tiles</span>
+    <span class="kw">if</span> me[<span class="str">"energy"</span>] &gt;= <span class="num">3</span> <span class="kw">and</span> <span class="fn">contested_score</span>(me, state) &gt;= <span class="num">4</span>:
+        <span class="fn">print</span>(<span class="str">f"PULSE burst at ({me['x']},{me['y']})"</span>)
+        <span class="kw">return</span> <span class="str">"PULSE"</span>
+
+    <span class="cm"># Prioritize nearest Energy Orb via BFS</span>
+    <span class="kw">if</span> orbs <span class="kw">and</span> me[<span class="str">"energy"</span>] &lt; <span class="num">5</span>:
+        target = <span class="fn">min</span>(orbs, key=<span class="kw">lambda</span> o: <span class="fn">dist</span>(me, o))
+        step = <span class="fn">bfs_first_step</span>(me, target, state[<span class="str">"walls"</span>])
+        <span class="kw">if</span> step:
+            <span class="kw">return</span> step
+
+    <span class="cm"># Fallback: expand into highest-value unclaimed cluster</span>
+    <span class="kw">return</span> <span class="fn">greedy_expand</span>(me, state[<span class="str">"territory"</span>], state[<span class="str">"walls"</span>])</div>
+    </div>
+
+    <div class="diag-bar">
+      <span style="color:#059669;">&#10003; 0 syntax errors &middot; Safe imports verified</span>
+      <span>Avg tick: 11.4ms / 100ms</span>
+    </div>
+
+    <div class="editor-foot">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#71717A;font-weight:500;">Spar vs:</span>
+        <select id="oppSelect" class="select-pill" style="height:34px;cursor:pointer;">
+          <option value="T1">Tier 1: Wanderer</option>
+          <option value="T2">Tier 2: Greedy Collector</option>
+          <option value="T3" selected>Tier 3: Tactical Hunter</option>
+        </select>
+        <button class="select-pill mono" id="seedBtn" onclick="randomizeSeed()" style="height:34px;font-size:11.5px;cursor:pointer;">Seed #8841 &#8635;</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sec" style="height:36px;" onclick="testBuild()">Test Build</button>
+        <button class="btn btn-orange" style="height:36px;padding:0 18px;" onclick="runLiveBattle()">&#9654; Run Battle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANE: 2D ARENA + PLAYBACK + CONSOLE -->
+  <section class="pane">
+    <div class="hud-strip">
+      <div class="hud-teams">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="pill pill-orange">TEAM A</span>
+          <strong>AlphaPulse v4</strong>
+          <span class="mono" style="color:#F97316;font-weight:700;">47</span>
+          <span class="energy-pips" title="Energy 4/6">
+            <span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span>
+          </span>
+        </div>
+        <span class="mono" style="font-size:11.5px;font-weight:700;color:#71717A;">TICK 064 / 150</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="energy-pips" title="Energy 2/6">
+            <span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </span>
+          <span class="mono" style="color:#2563EB;font-weight:700;">34</span>
+          <strong>Tactical Hunter</strong>
+          <span class="pill pill-cobalt">AI T3</span>
+        </div>
+      </div>
+      <div class="tug-bar">
+        <div style="width:58%;background:#F97316;"></div>
+        <div style="width:42%;background:#2563EB;"></div>
+      </div>
+    </div>
+
+    <div class="canvas-stage">
+      <canvas id="arenaCanvas" width="390" height="390"></canvas>
+      <div class="coord-badge">Tile (6, 5) &middot; Owner: AlphaPulse</div>
+    </div>
+
+    <div class="playback-bar">
+      <button class="btn btn-sec" style="height:30px;padding:0 10px;" onclick="stepBy(-1)">|&lsaquo;</button>
+      <button class="btn btn-ink" id="playPauseBtn" style="height:30px;padding:0 12px;" onclick="togglePlay()">&#10074;&#10074; Pause</button>
+      <button class="btn btn-sec" style="height:30px;padding:0 10px;" onclick="stepBy(1)">&rsaquo;|</button>
+      <input type="range" id="scrubber" class="scrubber" min="1" max="150" value="64" oninput="jumpToTick(this.value)" />
+      <select id="speedSel" class="select-pill mono" style="height:30px;font-size:11px;cursor:pointer;" onchange="updateSpeed(this.value)">
+        <option value="500">0.5x</option>
+        <option value="260">1x</option>
+        <option value="140" selected>2x</option>
+        <option value="70">4x</option>
+      </select>
+    </div>
+
+    <div class="console-box">
+      <div class="console-head">
+        <span>TICK CONSOLE &amp; PROFILER</span>
+        <span style="color:#059669;" id="buildStatus">STDOUT + ENGINE EVENTS</span>
+      </div>
+      <div class="console-lines" id="consoleLines">
+        <div><span style="color:#71717A;">[T061]</span> MOVE_E &rarr; claimed (5,5) <span style="color:#71717A;">(10.8ms)</span></div>
+        <div><span style="color:#71717A;">[T062]</span> <span style="color:#059669;">COLLECT ORB (+2 energy &rarr; 4/6)</span> <span style="color:#71717A;">(11.2ms)</span></div>
+        <div><span style="color:#71717A;">[T063]</span> stdout: <span style="color:#EA580C;">"PULSE burst at (6,5)"</span></div>
+        <div><span style="color:#71717A;">[T064]</span> <strong style="color:#F97316;">PULSE</strong> &rarr; claimed +6 tiles, overwrote 3 enemy tiles <span style="color:#71717A;">(12.4ms)</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="floating-dock">
+  <a href="../dashboard/dashboard.html" class="dock-item">Overview</a>
+  <a href="studio-hub.html" class="dock-item active">Studio</a>
+  <a href="../arena/arena-lobby.html" class="dock-item">Arena</a>
+  <a href="../ladder/ladder.html" class="dock-item">Ladder</a>
+  <div class="dock-sep"></div>
+  <button class="dock-cta" onclick="runLiveBattle()">&#9654; Play 1v1</button>
+</nav>
+
+<script>
+  const c = document.getElementById('arenaCanvas'), ctx = c.getContext('2d');
+  const N = 15, cell = c.width / N;
+  const walls = new Set(['7,5','7,6','7,7','7,8','7,9','4,7','10,7']);
+  let orbs = [[7,2],[7,12],[3,11],[11,3]];
+  let frames = [], cur = 63, timer = null, speedMs = 140, seed = 8841;
+
+  function generateMatch() {
+    frames = [];
+    let a = { x: 1, y: 1, e: 2 }, b = { x: 13, y: 13, e: 2 };
+    let terr = { '1,1': 'A', '13,13': 'B' };
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let rng = seed;
+    const rand = () => { rng = (rng * 1664525 + 1013904223) % 4294967296; return rng / 4294967296; };
+
+    for (let t = 1; t <= 150; t++) {
+      let log = '';
+      const move = (bot, team) => {
+        const opts = dirs.map(([dx,dy]) => [bot.x+dx, bot.y+dy]).filter(([x,y]) => x>=0 && y>=0 && x<N && y<N && !walls.has(`${x},${y}`));
+        const un = opts.filter(([x,y]) => terr[`${x},${y}`] !== team);
+        const pool = un.length ? un : opts;
+        const pick = pool[Math.floor(rand() * pool.length)];
+        bot.x = pick[0]; bot.y = pick[1];
+        terr[`${bot.x},${bot.y}`] = team;
+        if (t % 10 === 0) bot.e = Math.min(6, bot.e + 1);
+      };
+      move(a, 'A'); move(b, 'B');
+      let pulse = null;
+      if (t % 16 === 0 && a.e >= 3) {
+        a.e -= 3;
+        for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
+          const nx=a.x+dx, ny=a.y+dy;
+          if (nx>=0 && ny>=0 && nx<N && ny<N && !walls.has(`${nx},${ny}`)) terr[`${nx},${ny}`] = 'A';
+        }
+        pulse = { x: a.x, y: a.y, team: 'A' };
+        log = `[T${String(t).padStart(3,'0')}] PULSE -> 3x3 burst at (${a.x},${a.y}) (12.1ms)`;
+      } else {
+        log = `[T${String(t).padStart(3,'0')}] MOVE -> (${a.x},${a.y}) · Opp (${b.x},${b.y}) (10.${t%9}ms)`;
+      }
+      frames.push({ t, a: {...a}, b: {...b}, terr: {...terr}, pulse, log });
+    }
+  }
+
+  function renderFrame(idx) {
+    const f = frames[Math.max(0, Math.min(frames.length - 1, idx))];
+    if (!f) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (let x=0; x<N; x++) for (let y=0; y<N; y++) {
+      const k = `${x},${y}`;
+      if (walls.has(k)) { ctx.fillStyle = '#3F3F46'; ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2); continue; }
+      const own = f.terr[k];
+      ctx.fillStyle = own === 'A' ? 'rgba(249,115,22,0.22)' : own === 'B' ? 'rgba(37,99,235,0.20)' : '#F7F6F3';
+      ctx.strokeStyle = own === 'A' ? 'rgba(249,115,22,0.5)' : own === 'B' ? 'rgba(37,99,235,0.45)' : '#E5E5E0';
+      ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2); ctx.strokeRect(x*cell+1,y*cell+1,cell-2,cell-2);
+    }
+    orbs.forEach(([ox,oy]) => { ctx.fillStyle='#10B981'; ctx.beginPath(); ctx.arc(ox*cell+cell/2, oy*cell+cell/2, 5, 0, Math.PI*2); ctx.fill(); });
+    if (f.pulse) {
+      ctx.strokeStyle = 'rgba(249,115,22,0.85)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(f.pulse.x*cell+cell/2, f.pulse.y*cell+cell/2, cell*1.75, 0, Math.PI*2); ctx.stroke();
+    }
+    const drawBot = (bot, col) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(bot.x*cell+4, bot.y*cell+4, cell-8, cell-8, 5); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    };
+    drawBot(f.a, '#F97316'); drawBot(f.b, '#2563EB');
+    document.getElementById('scrubber').value = f.t;
+    const recent = frames.slice(Math.max(0, idx - 3), idx + 1).map(fr => `<div>${fr.log}</div>`).join('');
+    document.getElementById('consoleLines').innerHTML = recent;
+  }
+
+  function startLoop() {
+    clearInterval(timer);
+    timer = setInterval(() => { cur = (cur + 1) % frames.length; renderFrame(cur); }, speedMs);
+    document.getElementById('playPauseBtn').innerHTML = '&#10074;&#10074; Pause';
+  }
+  function togglePlay() {
+    if (timer) { clearInterval(timer); timer = null; document.getElementById('playPauseBtn').innerHTML = '&#9654; Play'; }
+    else startLoop();
+  }
+  function stepBy(d) { clearInterval(timer); timer = null; cur = Math.max(0, Math.min(frames.length - 1, cur + d)); renderFrame(cur); document.getElementById('playPauseBtn').innerHTML = '&#9654; Play'; }
+  function jumpToTick(v) { cur = parseInt(v, 10) - 1; renderFrame(cur); }
+  function updateSpeed(ms) { speedMs = parseInt(ms, 10); if (timer) startLoop(); }
+  function randomizeSeed() { seed = Math.floor(1000 + Math.random() * 8999); document.getElementById('seedBtn').innerHTML = `Seed #${seed} &#8635;`; runLiveBattle(); }
+  function testBuild() { document.getElementById('buildStatus').textContent = '✓ BUILD PASSED (0 ERRORS · 11.2ms)'; }
+  function runLiveBattle() { generateMatch(); cur = 0; renderFrame(0); startLoop(); }
+
+  generateMatch();
+  renderFrame(63);
+</script>
+</body>
+</html>

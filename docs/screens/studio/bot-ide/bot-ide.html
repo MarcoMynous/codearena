@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Studio — Bot Development IDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Focused IDE Toolbar */
+  header {
+    height: 54px; background: var(--white); border-bottom: 1px solid var(--stone-200);
+    padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .tb-left, .tb-right { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  /* 2x2 Resizable-Style Viewport Grid */
+  .ide-layout {
+    display: grid; grid-template-columns: 1fr 1.05fr;
+    height: calc(100vh - 54px); min-height: 790px;
+  }
+  .col { display: flex; flex-direction: column; overflow: hidden; }
+  .col-left { border-right: 1px solid var(--stone-200); }
+
+  /* Source Editor */
+  .editor-pane { flex: 1; background: #141416; color: #E4E4E7; display: flex; flex-direction: column; overflow: hidden; }
+  .pane-bar {
+    height: 38px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); background: #1C1C1F;
+  }
+  .code-body {
+    flex: 1; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+    line-height: 1.65; overflow-y: auto;
+  }
+  .ln { color: #52525B; display: inline-block; width: 26px; user-select: none; }
+  .kw { color: #FB923C; } .fn { color: #60A5FA; } .st { color: #34D399; } .cm { color: #71717A; }
+
+  /* Simulation Config (S09) */
+  .sim-config {
+    background: var(--white); border-top: 1px solid var(--stone-200); padding: 14px 16px;
+  }
+  .sim-controls { display: grid; grid-template-columns: 1.1fr 0.9fr auto; gap: 10px; align-items: end; margin-top: 10px; }
+  .sim-controls label { display: block; font-size: 11px; font-weight: 600; color: var(--neutral-500); margin-bottom: 4px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+  .sim-controls select, .sim-controls input {
+    width: 100%; height: 34px; border-radius: 7px; border: 1px solid var(--stone-200);
+    padding: 0 10px; font-size: 12.5px; background: var(--stone-50);
+  }
+
+  /* Right Top: GridPulse Canvas */
+  .sim-stage {
+    background: var(--white); border-bottom: 1px solid var(--stone-200);
+    padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .hud-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px; padding: 8px 14px;
+  }
+  .canvas-row { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .playback-bar {
+    display: flex; align-items: center; gap: 10px; background: var(--stone-50);
+    border: 1px solid var(--stone-200); border-radius: 9px; padding: 6px 12px; font-size: 12px;
+  }
+  .playback-bar input[type=range] { flex: 1; accent-color: var(--orange-500); }
+
+  /* Right Bottom: Tick Inspector (S11) */
+  .inspector { flex: 1; background: var(--white); display: flex; flex-direction: column; overflow: hidden; }
+  .ins-tabs { display: flex; gap: 6px; padding: 8px 14px; background: var(--stone-50); border-bottom: 1px solid var(--stone-200); }
+  .ins-tab { border: none; background: transparent; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--neutral-500); cursor: pointer; }
+  .ins-tab.active { background: var(--white); color: var(--ink-950); border: 1px solid var(--stone-200); }
+  .ins-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px; flex: 1; overflow-y: auto; }
+  .json-box { background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 9px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.55; }
+  .log-box { background: #141416; color: #D4D4D8; border-radius: 9px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.6; }
+
+  /* Modals (S12 & S13) */
+  .modal-bg { position: fixed; inset: 0; background: rgba(17,17,17,0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; max-width: 520px; width: 100%; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tb-left">
+    <a href="../bots/bots.html" style="font-size:12.5px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; My Bots</a>
+    <strong class="display" style="font-size:16px;">Territory Hunter</strong>
+    <span class="pill pill-cobalt">GRIDPULSE</span>
+    <span class="pill pill-orange">Editing Draft v4</span>
+    <span class="mono" style="font-size:11.5px;color:var(--neutral-500);">Ranked deployment: <strong>v3</strong></span>
+  </div>
+  <div class="tb-right">
+    <span class="mono" style="font-size:11.5px;color:var(--emerald-600);">● Saved</span>
+    <button class="btn btn-secondary" onclick="openM('modalS12')">Versions (S12)</button>
+    <button class="btn btn-secondary" onclick="openM('modalS13')">Validate</button>
+    <button class="btn btn-orange" onclick="openM('modalS13')">Deploy Bot (S13)</button>
+  </div>
+</header>
+
+<div class="ide-layout">
+  <!-- LEFT COLUMN: SOURCE EDITOR + SIM CONFIG -->
+  <div class="col col-left">
+    <div class="editor-pane">
+      <div class="pane-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <strong class="mono">bot.py</strong>
+          <span style="color:#A1A1AA;" class="mono">Python 3.12 &middot; 100ms Tick Cap</span>
+        </div>
+        <div style="display:flex;gap:8px;color:#A1A1AA;" class="mono">
+          <span>Docs</span><span>&middot;</span><span>Import</span><span>&middot;</span><span>Export</span>
+        </div>
+      </div>
+      <div class="code-body">
+        <div><span class="ln">1</span><span class="cm"># Territory Hunter — Draft v4 (GridPulse v1.0)</span></div>
+        <div><span class="ln">2</span><span class="kw">def</span> <span class="fn">decide</span>(state):</div>
+        <div><span class="ln">3</span>    me = state[<span class="st">"self"</span>]</div>
+        <div><span class="ln">4</span>    orbs = state[<span class="st">"orbs"</span>]</div>
+        <div><span class="ln">5</span>    enemy = state[<span class="st">"opponents"</span>][0]</div>
+        <div><span class="ln">6</span></div>
+        <div><span class="ln">7</span>    <span class="cm"># Trigger 3x3 PULSE when contesting enemy territory</span></div>
+        <div><span class="ln">8</span>    <span class="kw">if</span> me[<span class="st">"energy"</span>] &gt;= 3 <span class="kw">and</span> <span class="fn">contested_neighbors</span>(state, me) &gt;= 4:</div>
+        <div><span class="ln">9</span>        <span class="kw">return</span> <span class="st">"PULSE"</span></div>
+        <div><span class="ln">10</span></div>
+        <div><span class="ln">11</span>    <span class="cm"># Intercept nearest energy orb before opponent</span></div>
+        <div><span class="ln">12</span>    target = <span class="fn">nearest_orb</span>(me, orbs)</div>
+        <div><span class="ln">13</span>    <span class="kw">if</span> target:</div>
+        <div><span class="ln">14</span>        <span class="kw">if</span> me[<span class="st">"energy"</span>] &gt;= 2 <span class="kw">and</span> <span class="fn">can_dash_toward</span>(state, me, target):</div>
+        <div><span class="ln">15</span>            <span class="kw">return</span> <span class="fn">dash_dir</span>(me, target)</div>
+        <div><span class="ln">16</span>        <span class="kw">return</span> <span class="fn">step_toward</span>(state, me, target)</div>
+        <div><span class="ln">17</span></div>
+        <div><span class="ln">18</span>    <span class="kw">return</span> <span class="fn">expand_frontier</span>(state, me, enemy)</div>
+      </div>
+    </div>
+
+    <!-- S09 SIMULATION CONFIGURATION -->
+    <div class="sim-config">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong class="display" style="font-size:14.5px;">Simulation Laboratory (S09)</strong>
+        <span class="mono" style="font-size:11px;color:var(--emerald-600);">STATUS: COMPLETED &middot; 260/1,000 PRO RUNS</span>
+      </div>
+      <div class="sim-controls">
+        <div>
+          <label>Practice Opponent</label>
+          <select>
+            <option selected>Tactical Hunter (Tier 3 Built-In)</option>
+            <option>Greedy Collector (Tier 2 Built-In)</option>
+            <option>Wanderer (Tier 1 Built-In)</option>
+            <option>Self-Play vs Deployed v3</option>
+          </select>
+        </div>
+        <div>
+          <label>Deterministic Seed</label>
+          <input type="text" value="482910" class="mono" />
+        </div>
+        <button class="btn btn-orange" style="height:34px;padding:0 16px;">▶ Run Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: GRIDPULSE CANVAS + TICK INSPECTOR -->
+  <div class="col">
+    <div class="sim-stage">
+      <div class="hud-strip">
+        <div>
+          <span style="color:var(--orange-600);font-weight:700;font-size:13px;">■ Territory Hunter (v4)</span>
+          <span class="mono" style="font-size:12px;margin-left:8px;"><strong>48</strong> tiles &middot; ⚡ 3/6</span>
+        </div>
+        <span class="mono" style="font-size:12px;font-weight:700;">TICK 084 / 150</span>
+        <div>
+          <span class="mono" style="font-size:12px;margin-right:8px;">⚡ 2/6 &middot; <strong>36</strong> tiles</span>
+          <span style="color:var(--cobalt-600);font-weight:700;font-size:13px;">■ Tactical Hunter</span>
+        </div>
+      </div>
+
+      <div class="canvas-row">
+        <canvas id="arenaCanvas" width="330" height="330" style="border-radius:10px;border:1px solid var(--stone-200);background:#F7F6F3;"></canvas>
+      </div>
+
+      <div class="playback-bar">
+        <button class="btn btn-secondary" style="height:26px;padding:0 8px;">|&lt;</button>
+        <button class="btn btn-ink" style="height:26px;padding:0 10px;">Pause</button>
+        <button class="btn btn-secondary" style="height:26px;padding:0 8px;">&gt;|</button>
+        <input type="range" min="1" max="150" value="84" />
+        <span class="mono" style="font-size:11.5px;font-weight:600;">1.0&times;</span>
+      </div>
+    </div>
+
+    <!-- S11 TICK INSPECTOR & DEBUGGING CONSOLE -->
+    <div class="inspector">
+      <div class="ins-tabs">
+        <button class="ins-tab active">Tick Inspector (T084)</button>
+        <button class="ins-tab">Execution Logs</button>
+        <button class="ins-tab">Game Events</button>
+        <button class="ins-tab">Performance</button>
+      </div>
+      <div class="ins-grid">
+        <div class="json-box">
+          <div style="color:var(--orange-600);font-weight:700;margin-bottom:4px;">RECORDED STATE @ TICK 84</div>
+          {<br>
+          &nbsp;&nbsp;"tick": 84,<br>
+          &nbsp;&nbsp;"position": [6, 7],<br>
+          &nbsp;&nbsp;"energy": 3,<br>
+          &nbsp;&nbsp;"territory": 48,<br>
+          &nbsp;&nbsp;"action": "PULSE",<br>
+          &nbsp;&nbsp;"valid": true,<br>
+          &nbsp;&nbsp;"latencyMs": 3.1<br>
+          }
+        </div>
+        <div class="log-box">
+          <div style="color:#A1A1AA;margin-bottom:4px;">EXECUTION TIMELINE (SEED #482910)</div>
+          <div><span style="color:#34D399;">[INFO]</span> Sandbox ready (Python 3.12)</div>
+          <div><span style="color:#A1A1AA;">[T081]</span> MOVE_E &middot; 2.4ms</div>
+          <div><span style="color:#A1A1AA;">[T082]</span> MOVE_N &middot; 2.6ms</div>
+          <div><span style="color:#34D399;">[T083]</span> Energy orb collected (+2)</div>
+          <div><span style="color:#FB923C;">[T084]</span> PULSE &rarr; +6 territory tiles (3.1ms)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S12: VERSION HISTORY MODAL -->
+<div id="modalS12" class="modal-bg" onclick="if(event.target===this) closeM('modalS12')">
+  <div class="modal">
+    <span class="pill pill-cobalt" style="margin-bottom:8px;">S12 · IMMUTABLE VERSION HISTORY</span>
+    <h3 class="display" style="font-size:20px;margin-bottom:10px;">Territory Hunter Checkpoints</h3>
+    <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      <div style="padding:10px;border:1px solid var(--orange-500);border-radius:9px;background:var(--orange-50);">
+        <strong>Draft v4 (Current Editable)</strong> — Unvalidated · Improved PULSE frontier check
+      </div>
+      <div style="padding:10px;border:1px solid var(--stone-200);border-radius:9px;">
+        <strong>v3 (Deployed to Ranked)</strong> — Immutable · Passed validation · Fingerprint <code>9f4a2c</code>
+      </div>
+      <div style="padding:10px;border:1px solid var(--stone-200);border-radius:9px;">
+        <strong>v2 (Checkpoint)</strong> — Immutable · Added DASH orb interception
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-secondary" onclick="closeM('modalS12')">Close</button>
+      <button class="btn btn-ink" onclick="closeM('modalS12')">Save v4 Checkpoint</button>
+    </div>
+  </div>
+</div>
+
+<!-- S13: VALIDATION & EXPLICIT DEPLOYMENT MODAL -->
+<div id="modalS13" class="modal-bg" onclick="if(event.target===this) closeM('modalS13')">
+  <div class="modal">
+    <span class="pill pill-emerald" style="margin-bottom:8px;">S13 · VALIDATION &amp; DEPLOYMENT</span>
+    <h3 class="display" style="font-size:20px;margin-bottom:6px;">Deploy Territory Hunter v4</h3>
+    <p style="font-size:13px;color:var(--neutral-700);margin-bottom:12px;">
+      Current deployment: <strong>v3</strong> &rarr; New validated version: <strong>v4</strong>. Queued and active Arena matches retain their locked bot version.
+    </p>
+    <div class="json-box" style="margin-bottom:16px;">
+      <div style="color:var(--emerald-600);">✓ Source builds cleanly (Python 3.12)</div>
+      <div style="color:var(--emerald-600);">✓ decide(state) interface verified</div>
+      <div style="color:var(--emerald-600);">✓ Valid GridPulse actions returned</div>
+      <div style="color:var(--emerald-600);">✓ Smoke sims passed (max latency 8.4ms / 100ms)</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-secondary" onclick="closeM('modalS13')">Cancel</button>
+      <button class="btn btn-orange" onclick="closeM('modalS13')">Confirm Deployment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openM(id) { document.getElementById(id).classList.add('open'); }
+  function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+  const canvas = document.getElementById('arenaCanvas');
+  const ctx = canvas.getContext('2d');
+  const N = 15, cell = canvas.width / N;
+  const walls = [[7,7],[7,3],[7,11],[3,7],[11,7],[4,4],[10,10],[4,10],[10,4]];
+  const orbs = [[2,12],[12,2],[7,5],[7,9],[5,11]];
+  for (let x=0; x<N; x++) {
+    for (let y=0; y<N; y++) {
+      let fill = '#F7F6F3', stroke = '#E5E5E0';
+      if (x + y < 12 && x < 9 && y < 9 && (x+y)%3 !== 0) { fill = 'rgba(249,115,22,0.22)'; stroke = 'rgba(249,115,22,0.45)'; }
+      if (x + y > 16 && x > 5 && y > 5 && (x+y)%3 !== 1) { fill = 'rgba(37,99,235,0.20)'; stroke = 'rgba(37,99,235,0.42)'; }
+      if (walls.some(w => w[0]===x && w[1]===y)) { fill = '#3F3F46'; stroke = '#27272A'; }
+      ctx.fillStyle = fill; ctx.fillRect(x*cell+1, y*cell+1, cell-2, cell-2);
+      ctx.strokeStyle = stroke; ctx.strokeRect(x*cell+1, y*cell+1, cell-2, cell-2);
+    }
+  }
+  // 3x3 PULSE highlight around (6,7)
+  ctx.strokeStyle = 'rgba(249,115,22,0.85)'; ctx.lineWidth = 2;
+  ctx.strokeRect(5*cell+1, 6*cell+1, cell*3-2, cell*3-2);
+  orbs.forEach(([ox, oy]) => {
+    ctx.fillStyle = '#10B981'; ctx.beginPath();
+    ctx.arc(ox*cell+cell/2, oy*cell+cell/2, 4, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle = '#F97316'; ctx.fillRect(6*cell+3, 7*cell+3, cell-6, cell-6);
+  ctx.fillStyle = '#2563EB'; ctx.fillRect(9*cell+3, 8*cell+3, cell-6, cell-6);
+</script>
+</body>
+</html>

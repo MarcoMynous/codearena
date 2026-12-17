@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena — Pricing &amp; Memberships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50);
+    color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(247, 246, 243, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .nav-inner {
+    height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+    color: var(--ink-950); text-decoration: none;
+  }
+  .nav-pill {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--white); border: 1px solid var(--stone-200);
+    border-radius: 999px; padding: 4px;
+  }
+  .nav-pill a {
+    font-size: 13px; font-weight: 500; color: var(--neutral-700);
+    text-decoration: none; padding: 6px 14px; border-radius: 999px;
+  }
+  .nav-pill a.active { background: var(--ink-950); color: var(--white); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 40px; padding: 0 18px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent; text-decoration: none; transition: all 0.15s ease;
+  }
+  .btn-ghost { background: transparent; color: var(--ink-950); }
+  .btn-ghost:hover { background: var(--stone-100); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+  .btn-secondary:hover { border-color: #C7C7BF; background: #FAF9F6; }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-orange:hover { background: var(--orange-600); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-ink:hover { background: #27272A; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  /* Hero */
+  .hero { padding: 48px 0 32px; text-align: center; }
+  .hero h1 { font-size: clamp(34px, 4.2vw, 48px); line-height: 1.08; margin: 14px auto 12px; max-width: 760px; }
+  .hero p.lead { font-size: 16px; color: var(--neutral-700); max-width: 620px; margin: 0 auto 28px; }
+
+  /* Controls Bar */
+  .controls-bar {
+    display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px;
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px;
+    padding: 10px 14px; box-shadow: 0 4px 16px -6px rgba(17,17,17,0.06);
+  }
+  .region-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--neutral-700); }
+  .region-select {
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    color: var(--ink-950); background: var(--stone-50); border: 1px solid var(--stone-200);
+    border-radius: 8px; padding: 7px 12px; cursor: pointer; outline: none;
+  }
+  .divider-v { width: 1px; height: 26px; background: var(--stone-200); }
+  .billing-toggle {
+    display: inline-flex; background: var(--stone-100); border-radius: 9px; padding: 3px;
+  }
+  .billing-btn {
+    border: none; background: transparent; padding: 6px 14px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; color: var(--neutral-700); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .billing-btn.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .save-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    background: var(--emerald-50); color: var(--emerald-600); padding: 2px 6px; border-radius: 999px;
+  }
+
+  .region-note {
+    margin-top: 12px; font-size: 12.5px; color: var(--neutral-500);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* 3-Card Tier Grid */
+  .tiers-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    margin: 28px 0 24px;
+  }
+  .tier-card {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px;
+    padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    position: relative;
+  }
+  .tier-card.featured {
+    border: 1.5px solid var(--orange-500);
+    box-shadow: 0 18px 36px -14px rgba(249, 115, 22, 0.22);
+  }
+  .tier-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .tier-name { font-size: 20px; font-weight: 700; }
+  .tier-tagline { font-size: 13.5px; color: var(--neutral-500); margin-top: 4px; }
+  .price-block { margin: 18px 0 14px; padding-bottom: 18px; border-bottom: 1px solid var(--stone-100); }
+  .price-main { font-family: 'Space Grotesk', sans-serif; font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+  .price-unit { font-size: 14px; font-weight: 500; color: var(--neutral-500); margin-left: 4px; }
+  .price-sub { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--neutral-500); margin-top: 8px; min-height: 18px; }
+
+  .feat-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--neutral-700); }
+  .feat-list li { display: flex; align-items: flex-start; gap: 9px; }
+  .chk { color: var(--emerald-600); font-weight: 700; flex-shrink: 0; }
+  .chk-orange { color: var(--orange-500); font-weight: 700; flex-shrink: 0; }
+  .chk-cobalt { color: var(--cobalt-600); font-weight: 700; flex-shrink: 0; }
+
+  /* Fair Play Strip */
+  .fairplay-banner {
+    background: var(--ink-950); color: var(--white); border-radius: 14px;
+    padding: 20px 26px; display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; margin-bottom: 44px;
+  }
+  .fairplay-banner h3 { font-size: 16px; margin-bottom: 3px; }
+  .fairplay-banner p { font-size: 13.5px; color: #A1A1AA; max-width: 720px; }
+  .fairplay-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fp-chip {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    color: #F4F4F5; padding: 6px 10px; border-radius: 8px;
+  }
+
+  /* Comparison Table */
+  .section-head { margin-bottom: 18px; }
+  .section-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; color: var(--orange-600); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .section-title { font-size: 26px; font-weight: 700; }
+
+  .matrix-card {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px;
+    overflow: hidden; margin-bottom: 44px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    text-align: left; padding: 14px 18px; background: var(--stone-50);
+    border-bottom: 1px solid var(--stone-200); font-size: 12.5px; font-weight: 700;
+  }
+  thead th:not(:first-child), tbody td:not(:first-child) { text-align: center; width: 20%; }
+  tbody tr.group-row td {
+    background: #FAF9F6; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--neutral-500); padding: 10px 18px; text-align: left;
+    border-top: 1px solid var(--stone-200); border-bottom: 1px solid var(--stone-200);
+  }
+  tbody td { padding: 12px 18px; border-bottom: 1px solid var(--stone-100); color: var(--neutral-700); }
+  tbody td:first-child { font-weight: 500; color: var(--ink-950); }
+  .col-pro { background: rgba(249, 115, 22, 0.03); font-weight: 600; color: var(--ink-950); }
+
+  /* Two-Column Bottom: Organizations + FAQ */
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; margin-bottom: 56px; }
+  .org-card {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px;
+    padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .org-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .faq-stack { display: flex; flex-direction: column; gap: 10px; }
+  .faq-item {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 12px; overflow: hidden;
+  }
+  .faq-q {
+    width: 100%; background: transparent; border: none; padding: 15px 18px;
+    text-align: left; font-size: 14px; font-weight: 600; color: var(--ink-950);
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+  }
+  .faq-a { padding: 0 18px 15px; font-size: 13.5px; color: var(--neutral-700); display: none; }
+  .faq-item.open .faq-a { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="#" class="brand">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+        <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+        <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+        <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+      </svg>
+      CodeArena
+    </a>
+    <nav class="nav-pill">
+      <a href="#">Arena</a>
+      <a href="#">Studio</a>
+      <a href="#">Creator</a>
+      <a href="#" class="active">Pricing</a>
+      <a href="#">Organizations</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-ghost">Sign in</a>
+      <a href="#" class="btn btn-orange">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="pill pill-emerald">● Never Pay-to-Win · Regional Pricing</span>
+    <h1 class="display">Compete for free. Upgrade to learn faster, build games, or host leagues.</h1>
+    <p class="lead">Every ranked Coding Duel and Autonomous Bot Battle runs on identical rules and 100ms sandbox limits. Paid memberships unlock deeper analytics, AI diagnostics, and creator tools.</p>
+
+    <div class="controls-bar">
+      <div class="region-wrap">
+        <span>Region:</span>
+        <select id="regionSelect" class="region-select" onchange="renderPrices()">
+          <option value="NG" selected>🇳🇬 Nigeria (NGN ₦) — Live Launch</option>
+          <option value="US">🇺🇸 United States (USD $) — Provisional</option>
+          <option value="GB">🇬🇧 United Kingdom (GBP £) — Provisional</option>
+          <option value="EU">🇪🇺 Eurozone (EUR €) — Provisional</option>
+          <option value="IN">🇮🇳 India (INR ₹) — Provisional</option>
+          <option value="GH">🇬🇭 Ghana (GHS GH₵) — Provisional</option>
+          <option value="ZA">🇿🇦 South Africa (ZAR R) — Provisional</option>
+        </select>
+      </div>
+      <div class="divider-v"></div>
+      <div class="billing-toggle">
+        <button id="btnMonthly" class="billing-btn active" onclick="setIntervalMode('month')">Monthly</button>
+        <button id="btnAnnual" class="billing-btn" onclick="setIntervalMode('year')">Annual <span class="save-badge">2 MONTHS FREE</span></button>
+      </div>
+    </div>
+    <div id="regionNote" class="region-note">
+      <span class="mono" style="color:#059669;font-weight:600;">PAYSTACK LIVE</span>
+      <span>Confirmed launch pricing in Nigerian Naira (NGN). Billed securely via Paystack Hosted Checkout.</span>
+    </div>
+  </section>
+
+  <!-- 3 TIER CARDS -->
+  <section class="tiers-grid">
+    <!-- FREE -->
+    <div class="tier-card">
+      <div>
+        <div class="tier-head">
+          <div>
+            <div class="display tier-name">Free</div>
+            <div class="tier-tagline">Play and compete on equal footing.</div>
+          </div>
+          <span class="pill pill-stone">PLAY</span>
+        </div>
+        <div class="price-block">
+          <div><span class="price-main" id="freePrice">₦0</span><span class="price-unit">/ month</span></div>
+          <div class="price-sub">Free forever · No credit card required</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="chk">✓</span>Unlimited ranked Coding Duels &amp; Bot Battles</li>
+          <li><span class="chk">✓</span>Full 24/7 ELO ladder access (reach #1 free)</li>
+          <li><span class="chk">✓</span>3 saved bots &amp; 100 Studio practice runs / mo</li>
+          <li><span class="chk">✓</span>Last 10 match replays &amp; 3 AI summary reviews / mo</li>
+          <li><span class="chk">✓</span>Track 1 interactive course (Autonomous Movement)</li>
+        </ul>
+      </div>
+      <a href="#" class="btn btn-secondary" style="width:100%">Start coding free</a>
+    </div>
+
+    <!-- PRO -->
+    <div class="tier-card featured">
+      <div>
+        <div class="tier-head">
+          <div>
+            <div class="display tier-name">Pro</div>
+            <div class="tier-tagline">Learn faster with deep telemetry &amp; AI reviews.</div>
+          </div>
+          <span class="pill pill-orange">MOST POPULAR</span>
+        </div>
+        <div class="price-block">
+          <div><span class="price-main" id="proPrice">₦8,000</span><span class="price-unit" id="proUnit">/ month</span></div>
+          <div class="price-sub" id="proSub">Or ₦80,000 / year (2 months free)</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="chk-orange">✓</span><span><strong>30 saved bots</strong> with version history &amp; diffs</span></li>
+          <li><span class="chk-orange">✓</span><span><strong>1,000 Studio practice runs</strong> / month</span></li>
+          <li><span class="chk-orange">✓</span><span><strong>30 AI Intelligence reviews</strong> / mo (post-match only)</span></li>
+          <li><span class="chk-orange">✓</span><span>Full replay archive, territory heatmaps &amp; tick profiler</span></li>
+          <li><span class="chk-orange">✓</span><span>All interactive courses, certificates &amp; private rooms</span></li>
+        </ul>
+      </div>
+      <a href="../checkout/checkout.html" class="btn btn-orange" style="width:100%" id="proCta">Upgrade to Pro &rarr;</a>
+    </div>
+
+    <!-- CREATOR -->
+    <div class="tier-card">
+      <div>
+        <div class="tier-head">
+          <div>
+            <div class="display tier-name">Creator</div>
+            <div class="tier-tagline">Build custom arenas, host ladders &amp; earn.</div>
+          </div>
+          <span class="pill pill-cobalt">CREATOR BETA</span>
+        </div>
+        <div class="price-block">
+          <div><span class="price-main" id="creatorPrice">₦25,000</span><span class="price-unit" id="creatorUnit">/ month</span></div>
+          <div class="price-sub" id="creatorSub">Or ₦250,000 / year (2 months free)</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="chk-cobalt">✓</span><span>Everything in Pro + <strong>100 saved bots</strong> &amp; <strong>3,000 runs/mo</strong></span></li>
+          <li><span class="chk-cobalt">✓</span><span><strong>100 AI reviews / mo</strong> + game-balance QA diagnostics</span></li>
+          <li><span class="chk-cobalt">✓</span><span>Build &amp; publish custom games via <code>@codearena/sdk</code></span></li>
+          <li><span class="chk-cobalt">✓</span><span>Host branded community ladders &amp; custom rulesets</span></li>
+          <li><span class="chk-cobalt">✓</span><span>Future marketplace eligibility (85% creator share)</span></li>
+        </ul>
+      </div>
+      <a href="../creator-and-orgs/creator-and-orgs.html" class="btn btn-ink" style="width:100%" id="creatorCta">Join Creator Beta &rarr;</a>
+    </div>
+  </section>
+
+  <!-- FAIR PLAY GUARANTEE -->
+  <section class="fairplay-banner">
+    <div>
+      <h3 class="display">Competitive Integrity Guarantee — Never Pay-to-Win</h3>
+      <p>Subscriptions never grant extra CPU time, extra in-match energy, altered game physics, or live AI hints during ranked matches. Every player competes on identical deterministic infrastructure.</p>
+    </div>
+    <div class="fairplay-pills">
+      <span class="fp-chip">100ms Identical Tick Cap</span>
+      <span class="fp-chip">0 In-Match AI Hints</span>
+      <span class="fp-chip">Cancel Anytime</span>
+    </div>
+  </section>
+
+  <!-- FEATURE COMPARISON MATRIX (M03) -->
+  <section>
+    <div class="section-head">
+      <div class="section-kicker">Full Capability Breakdown</div>
+      <h2 class="display section-title">Compare every membership entitlement</h2>
+    </div>
+    <div class="matrix-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Free</th>
+            <th style="color:#EA580C">Pro</th>
+            <th>Creator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="4">Competition (Identical Fair Play)</td></tr>
+          <tr>
+            <td>Ranked Coding Duels &amp; Bot Battles</td>
+            <td>Unlimited</td>
+            <td class="col-pro">Unlimited</td>
+            <td>Unlimited</td>
+          </tr>
+          <tr>
+            <td>Bot Sandbox CPU Budget per Tick</td>
+            <td class="mono">100ms</td>
+            <td class="col-pro mono">100ms</td>
+            <td class="mono">100ms</td>
+          </tr>
+          <tr>
+            <td>Private Friend &amp; Scrimmage Rooms</td>
+            <td>Join only</td>
+            <td class="col-pro">Create &amp; host</td>
+            <td>Custom rulesets</td>
+          </tr>
+          <tr class="group-row"><td colspan="4">Bot Studio &amp; Telemetry</td></tr>
+          <tr>
+            <td>Saved Bot Slots</td>
+            <td class="mono">3</td>
+            <td class="col-pro mono">30 + history</td>
+            <td class="mono">100 + branching</td>
+          </tr>
+          <tr>
+            <td>Monthly Studio Practice Runs</td>
+            <td class="mono">100 / mo</td>
+            <td class="col-pro mono">1,000 / mo</td>
+            <td class="mono">3,000 / mo</td>
+          </tr>
+          <tr>
+            <td>Replay Retention &amp; Tick Profiler</td>
+            <td>Last 10 matches</td>
+            <td class="col-pro">Full + heatmaps</td>
+            <td>Full + telemetry export</td>
+          </tr>
+          <tr class="group-row"><td colspan="4">AI Intelligence &amp; Learning</td></tr>
+          <tr>
+            <td>Post-Match AI Diagnostic Reviews</td>
+            <td class="mono">3 / mo (summary)</td>
+            <td class="col-pro mono">30 / mo (deep)</td>
+            <td class="mono">100 / mo + QA</td>
+          </tr>
+          <tr>
+            <td>Interactive Algorithm Courses</td>
+            <td>Track 1 Free</td>
+            <td class="col-pro">All Tracks + Certs</td>
+            <td>All + Author Drafts</td>
+          </tr>
+          <tr class="group-row"><td colspan="4">Creator Ecosystem &amp; Commerce</td></tr>
+          <tr>
+            <td>Publish Custom Games (<code>@codearena/sdk</code>)</td>
+            <td>Play only</td>
+            <td class="col-pro">Fork templates</td>
+            <td>Full SDK &amp; Ladders</td>
+          </tr>
+          <tr>
+            <td>Marketplace Revenue Share <em style="color:var(--neutral-500);">(Planned)</em></td>
+            <td>—</td>
+            <td class="col-pro">—</td>
+            <td>85% Creator / 15% Fee</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ORGANIZATIONS + FAQ -->
+  <section class="bottom-grid">
+    <div class="org-card">
+      <div>
+        <span class="pill pill-cobalt" style="margin-bottom:12px;">B2B &amp; INSTITUTIONS</span>
+        <h3 class="display" style="font-size:24px;margin-bottom:8px;">Organizations, Schools &amp; Hiring Teams</h3>
+        <p style="font-size:14px;color:var(--neutral-700);">Host private coding competitions, classroom labs, bootcamp cohorts, or engineering hiring leagues powered by Better Auth Organizations with automated brackets and CSV/API reporting.</p>
+        <div class="org-tags">
+          <span class="pill pill-stone">Universities</span>
+          <span class="pill pill-stone">Secondary Schools</span>
+          <span class="pill pill-stone">Bootcamps</span>
+          <span class="pill pill-stone">Tech Hiring</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="../creator-and-orgs/creator-and-orgs.html" class="btn btn-ink">Explore Organizations &rarr;</a>
+        <a href="../creator-and-orgs/creator-and-orgs.html" class="btn btn-secondary">Request custom quote</a>
+      </div>
+    </div>
+
+    <div class="faq-stack">
+      <div class="faq-item open">
+        <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How does regional pricing work? <span>−</span></button>
+        <div class="faq-a">CodeArena launches first in Nigeria with confirmed NGN pricing via Paystack. International regional prices (USD, GBP, EUR, INR, GHS, ZAR) are shown as provisional catalog targets ahead of Stripe expansion.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What happens to my saved bots if I cancel Pro? <span>+</span></button>
+        <div class="faq-a">Your bots are never deleted. You keep full Pro access until the end of your current billing period. Afterward, all existing bots remain readable and exportable; you simply stay within 3 active editable slots on Free.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can Pro users use AI during a live ranked Coding Duel? <span>+</span></button>
+        <div class="faq-a">Never. AI Intelligence is strictly a post-match learning and Studio debugging tool. It is completely disabled during live ranked duels and tournaments.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const catalog = {
+    NG: { sym: '₦', free: '₦0', proM: '₦8,000', proY: '₦80,000', proYEq: '₦6,667', crM: '₦25,000', crY: '₦250,000', crYEq: '₦20,833', live: true, note: 'Confirmed launch pricing in Nigerian Naira (NGN). Billed securely via Paystack Hosted Checkout.' },
+    US: { sym: '$', free: '$0', proM: '$7.99', proY: '$79.90', proYEq: '$6.66', crM: '$19.00', crY: '$190.00', crYEq: '$15.83', live: false, note: 'Provisional USD regional pricing. International Stripe Billing activates in Stage 7.' },
+    GB: { sym: '£', free: '£0', proM: '£6.99', proY: '£69.90', proYEq: '£5.83', crM: '£15.99', crY: '£159.90', crYEq: '£13.33', live: false, note: 'Provisional GBP regional pricing. International Stripe Billing activates in Stage 7.' },
+    EU: { sym: '€', free: '€0', proM: '€7.99', proY: '€79.90', proYEq: '€6.66', crM: '€19.00', crY: '€190.00', crYEq: '€15.83', live: false, note: 'Provisional EUR regional pricing. International Stripe Billing activates in Stage 7.' },
+    IN: { sym: '₹', free: '₹0', proM: '₹399', proY: '₹3,990', proYEq: '₹333', crM: '₹1,299', crY: '₹12,990', crYEq: '₹1,083', live: false, note: 'Provisional INR regional pricing ahead of India payment rail launch.' },
+    GH: { sym: 'GH₵', free: 'GH₵0', proM: 'GH₵75', proY: 'GH₵750', proYEq: 'GH₵63', crM: 'GH₵200', crY: 'GH₵2,000', crYEq: 'GH₵167', live: false, note: 'Provisional GHS regional pricing via Paystack Ghana expansion.' },
+    ZA: { sym: 'R', free: 'R0', proM: 'R119', proY: 'R1,190', proYEq: 'R99', crM: 'R299', crY: 'R2,990', crYEq: 'R249', live: false, note: 'Provisional ZAR regional pricing via Paystack South Africa expansion.' }
+  };
+  let intervalMode = 'month';
+  function setIntervalMode(m) {
+    intervalMode = m;
+    document.getElementById('btnMonthly').classList.toggle('active', m === 'month');
+    document.getElementById('btnAnnual').classList.toggle('active', m === 'year');
+    renderPrices();
+  }
+  function renderPrices() {
+    const code = document.getElementById('regionSelect').value;
+    const c = catalog[code];
+    document.getElementById('freePrice').textContent = c.free;
+    if (intervalMode === 'month') {
+      document.getElementById('proPrice').textContent = c.proM;
+      document.getElementById('proUnit').textContent = '/ month';
+      document.getElementById('proSub').textContent = `Or ${c.proY} / year (2 months free)`;
+      document.getElementById('creatorPrice').textContent = c.crM;
+      document.getElementById('creatorUnit').textContent = '/ month';
+      document.getElementById('creatorSub').textContent = `Or ${c.crY} / year (2 months free)`;
+    } else {
+      document.getElementById('proPrice').textContent = c.proY;
+      document.getElementById('proUnit').textContent = '/ year';
+      document.getElementById('proSub').textContent = `${c.proYEq} / month equivalent · Saves 2 months`;
+      document.getElementById('creatorPrice').textContent = c.crY;
+      document.getElementById('creatorUnit').textContent = '/ year';
+      document.getElementById('creatorSub').textContent = `${c.crYEq} / month equivalent · Saves 2 months`;
+    }
+    const badge = c.live
+      ? '<span class="mono" style="color:#059669;font-weight:600;">PAYSTACK LIVE</span>'
+      : '<span class="mono" style="color:#D97706;font-weight:600;">PROVISIONAL CATALOG</span>';
+    document.getElementById('regionNote').innerHTML = `${badge} <span>${c.note}</span>`;
+  }
+  renderPrices();
+</script>
+</body>
+</html>

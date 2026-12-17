@@ -1,0 +1,19 @@
+{
+  "name": "@codearena/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.41.0"
+  },
+  "devDependencies": {
+    "@codearena/tsconfig": "workspace:*",
+    "typescript": "^5.8.2"
+  }
+}

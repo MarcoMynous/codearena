@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Ladder — Automated Bot Ladder &amp; Entry Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --rose-600: #E11D48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--stone-200); position: sticky; top: 0; z-index: 30; }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+  .meta-box { background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px; padding: 12px; }
+  .meta-box label { display: block; font-size: 11px; color: var(--neutral-500); margin-bottom: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-500); text-transform: uppercase; border-bottom: 1px solid var(--stone-200); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--stone-100); }
+  tr:last-child td { border-bottom: none; }
+
+  .battle-item {
+    padding: 12px 14px; border: 1px solid var(--stone-200); border-radius: 11px;
+    margin-bottom: 10px; background: var(--stone-50);
+  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(17,17,17,0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; max-width: 480px; width: 100%; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Ladder Home</a>
+    <span class="mono" style="font-size:12px;color:var(--neutral-500);">L10–L11 · GRIDPULSE AUTOMATED BOT LADDER</span>
+    <span class="pill pill-emerald">● BOUNDED 24/7 SCHEDULER · MEMBERSHIP-INDEPENDENT</span>
+  </div>
+</header>
+
+<main class="container">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+    <div>
+      <div class="mono" style="font-size:11px;font-weight:700;color:var(--cobalt-600);">SEPARATE POOL: BOT:GRIDPULSE:AUTOMATED</div>
+      <h1 class="display" style="font-size:30px;">GridPulse Automated Bot Ladder</h1>
+      <p style="font-size:14px;color:var(--neutral-700);">Register 1 validated bot per game across Free, Pro, and Creator. Compete continuously while offline.</p>
+    </div>
+    <button class="btn btn-orange" onclick="document.getElementById('repModal').classList.add('open')">Replace Active Version (v3 &rarr; v4)</button>
+  </div>
+
+  <!-- L11: PERSISTENT ENTRY MANAGEMENT CARD -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h2 class="display" style="font-size:21px;">Your Persistent Entry — Territory Hunter</h2>
+        <span id="entryStatus" class="pill pill-emerald">● ACTIVE</span>
+        <span class="pill pill-stone">1 / 1 SLOT (IDENTICAL ALL TIERS)</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="pauseBtn" class="btn btn-secondary" onclick="togglePause()">Pause Entry</button>
+        <a href="../../studio/bot-ide/bot-ide.html" class="btn btn-ink">Open in Studio &rarr;</a>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box"><label>Active Locked Version</label><strong class="mono">v3 (Python 3.12)</strong></div>
+      <div class="meta-box"><label>Automated Rating</label><strong class="mono">1,450 ELO (Gold II)</strong></div>
+      <div class="meta-box"><label>Automated Standing</label><strong class="mono">#642 Global</strong></div>
+      <div class="meta-box"><label>Eligible Matches</label><strong class="mono">126 (74W · 46L · 6D)</strong></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--neutral-500);">
+      Replacing your active version preserves your persistent competitive identity and rating (1,450 ELO). Already-scheduled matches retain their locked version (`v3`).
+    </p>
+  </section>
+
+  <div class="grid-2">
+    <!-- L10: AUTOMATED LEADERBOARD -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 class="display" style="font-size:18px;">Top Automated Entries (L10 · Illustrative)</h3>
+        <span class="mono" style="font-size:11px;color:var(--neutral-500);">PRIVATE SOURCE PROTECTED</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Pos</th><th>Bot &amp; Version</th><th>Owner</th><th>Lang</th><th>Rating</th><th>Matches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono"><strong>#1</strong></td><td><strong>GridMaster v7</strong></td><td class="mono">@algorithmist</td><td><span class="pill pill-orange">PY</span></td><td class="mono"><strong>2,840</strong></td><td class="mono">480</td></tr>
+          <tr><td class="mono"><strong>#2</strong></td><td><strong>Territory Hunter v4</strong></td><td class="mono">@bytehunter</td><td><span class="pill pill-orange">PY</span></td><td class="mono"><strong>2,796</strong></td><td class="mono">460</td></tr>
+          <tr><td class="mono"><strong>#3</strong></td><td><strong>PulseMatrix v5</strong></td><td class="mono">@kofi_graphs</td><td><span class="pill pill-cobalt">TS</span></td><td class="mono"><strong>2,742</strong></td><td class="mono">412</td></tr>
+          <tr><td class="mono"><strong>#4</strong></td><td><strong>OrbWeaver v9</strong></td><td class="mono">@ada_dp</td><td><span class="pill pill-orange">PY</span></td><td class="mono"><strong>2,688</strong></td><td class="mono">390</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- RECENT AUTOMATED BATTLE RESULTS -->
+    <div class="card">
+      <h3 class="display" style="font-size:18px;margin-bottom:12px;">Recent Automated Results (Offline)</h3>
+      <div class="battle-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:13.5px;">Territory Hunter v3 vs GridMaster v7</strong>
+          <span class="mono" style="color:var(--emerald-600);font-weight:700;">+24 ELO</span>
+        </div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-bottom:8px;">Victory · Seed #90412 · Completed 2h ago</div>
+        <div style="display:flex;gap:10px;font-size:12px;font-weight:600;">
+          <a href="../../arena/results-and-review/results-and-review.html" style="color:var(--cobalt-600);text-decoration:none;">Watch Replay</a>
+          <a href="../../studio/bot-ide/bot-ide.html" style="color:var(--ink-950);text-decoration:none;">Debug in Studio &rarr;</a>
+        </div>
+      </div>
+
+      <div class="battle-item" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:13.5px;">Territory Hunter v3 vs PulseMatrix v5</strong>
+          <span class="mono" style="color:var(--rose-600);font-weight:700;">-11 ELO</span>
+        </div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-bottom:8px;">Defeat · Seed #88321 · Completed 5h ago</div>
+        <div style="display:flex;gap:10px;font-size:12px;font-weight:600;">
+          <a href="../../arena/results-and-review/results-and-review.html" style="color:var(--cobalt-600);text-decoration:none;">Watch Replay</a>
+          <a href="../../studio/bot-ide/bot-ide.html" style="color:var(--ink-950);text-decoration:none;">Debug in Studio &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- REPLACE VERSION MODAL -->
+<div id="repModal" class="modal-bg" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal">
+    <span class="pill pill-cobalt" style="margin-bottom:8px;">EXPLICIT VERSION REPLACEMENT</span>
+    <h3 class="display" style="font-size:20px;margin-bottom:8px;">Replace Active Ladder Version</h3>
+    <p style="font-size:13.5px;color:var(--neutral-700);margin-bottom:14px;">
+      <strong>Current:</strong> Territory Hunter v3 &rarr; <strong>New:</strong> Territory Hunter v4 (Validated).<br><br>
+      Future automated matches will use <strong>v4</strong>. Existing scheduled matches retain <strong>v3</strong>. Your <strong>1,450 ELO</strong> rating is preserved.
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-secondary" onclick="document.getElementById('repModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-orange" onclick="document.getElementById('repModal').classList.remove('open')">Confirm Replacement</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let paused = false;
+  function togglePause() {
+    paused = !paused;
+    document.getElementById('entryStatus').textContent = paused ? '● PAUSED' : '● ACTIVE';
+    document.getElementById('entryStatus').className = paused ? 'pill pill-stone' : 'pill pill-emerald';
+    document.getElementById('pauseBtn').textContent = paused ? 'Resume Entry' : 'Pause Entry';
+  }
+</script>
+</body>
+</html>

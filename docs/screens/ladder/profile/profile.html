@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena — Public Profile, Portfolio &amp; Privacy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--stone-200); position: sticky; top: 0; z-index: 30; }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+  .mode-tabs { display: inline-flex; background: var(--stone-100); border-radius: 9px; padding: 3px; gap: 3px; }
+  .mode-tab { border: none; background: transparent; padding: 6px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--neutral-700); cursor: pointer; }
+  .mode-tab.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+
+  .profile-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .avatar-lg {
+    width: 68px; height: 68px; border-radius: 16px; background: var(--ink-950); color: var(--white);
+    display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700; flex-shrink: 0;
+  }
+  .pools-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .pool-card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px; padding: 18px; }
+
+  .heat-grid { display: grid; grid-template-columns: repeat(26, 1fr); gap: 4px; margin-top: 12px; }
+  .h-cell { aspect-ratio: 1; border-radius: 3px; background: var(--stone-100); }
+  .h-1 { background: #FED7AA; } .h-2 { background: #FB923C; } .h-3 { background: #EA580C; }
+
+  .proj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .proj-card { background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 12px; padding: 16px; }
+
+  /* Privacy Rows */
+  .priv-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 0; border-bottom: 1px solid var(--stone-100);
+  }
+  .priv-row:last-child { border-bottom: none; }
+  .toggle-pill { padding: 4px 12px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid var(--stone-200); }
+  .on { background: var(--emerald-50); color: var(--emerald-600); border-color: #A7F3D0; }
+  .off { background: var(--stone-100); color: var(--neutral-500); }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Ladder Home</a>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="showTab('public', this)">L07 / L15 · Public Profile (/u/alex_dev)</button>
+      <button class="mode-tab" onclick="showTab('privacy', this)">L13 · Privacy Controls (/settings/privacy)</button>
+    </div>
+    <span class="pill pill-emerald">FREE SHAREABLE PROFILE</span>
+  </div>
+</header>
+
+<main class="container">
+  <!-- L07 / L15 PUBLIC PROFILE -->
+  <section id="panel-public" class="panel active">
+    <div class="card">
+      <div class="profile-head">
+        <div style="display:flex;gap:18px;align-items:flex-start;">
+          <div class="avatar-lg">A</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 class="display" style="font-size:28px;">Alex Okafor</h1>
+              <span class="mono" style="font-size:14px;color:var(--neutral-500);">@alex_dev</span>
+              <span class="pill pill-stone">🇳🇬 Nigeria (Self-Declared)</span>
+            </div>
+            <p style="font-size:14px;color:var(--neutral-700);margin:6px 0 12px;max-width:600px;">
+              Systems engineer &amp; autonomous bot developer building graph algorithms and territory-control agents in Python &amp; TypeScript.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="#" class="btn btn-secondary" style="height:32px;font-size:12px;">GitHub</a>
+              <a href="#" class="btn btn-secondary" style="height:32px;font-size:12px;">LinkedIn</a>
+              <a href="#" class="btn btn-secondary" style="height:32px;font-size:12px;">Portfolio</a>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-ink">Copy Profile Link</button>
+      </div>
+    </div>
+
+    <!-- 3 INDEPENDENT RATING POOL CARDS -->
+    <div class="pools-3">
+      <div class="pool-card">
+        <span class="pill pill-orange" style="margin-bottom:8px;">CODING DUELS</span>
+        <div class="display" style="font-size:26px;font-weight:700;">1,240 ELO</div>
+        <div style="font-size:13.5px;font-weight:600;color:#475569;">Silver I &middot; Global #2,842</div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-top:4px;">34 ranked duels &middot; 58.8% WR</div>
+      </div>
+      <div class="pool-card">
+        <span class="pill pill-cobalt" style="margin-bottom:8px;">GRIDPULSE · LIVE RANKED</span>
+        <div class="display" style="font-size:26px;font-weight:700;">1,380 ELO</div>
+        <div style="font-size:13.5px;font-weight:600;color:#B45309;">Gold III &middot; Global #1,120</div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-top:4px;">42 live battles &middot; 64.3% WR</div>
+      </div>
+      <div class="pool-card">
+        <span class="pill pill-emerald" style="margin-bottom:8px;">GRIDPULSE · AUTOMATED</span>
+        <div class="display" style="font-size:26px;font-weight:700;">1,450 ELO</div>
+        <div style="font-size:13.5px;font-weight:600;color:#B45309;">Gold II &middot; Global #642</div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-top:4px;">126 automated matches &middot; v3</div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY HEATMAP -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 class="display" style="font-size:18px;">Recorded Programming Activity</h2>
+        <span class="mono" style="font-size:11px;color:var(--neutral-500);">SOLVED PROBLEMS, MATCHES &amp; DEPLOYMENTS (OPT-IN)</span>
+      </div>
+      <div id="heatGrid" class="heat-grid"></div>
+    </div>
+
+    <!-- L15 FEATURED PORTFOLIO PROJECTS -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 class="display" style="font-size:18px;">Featured Projects (L15 · Private Source Protected)</h2>
+        <span class="pill pill-stone">SOURCE PRIVATE BY DEFAULT</span>
+      </div>
+      <div class="proj-grid">
+        <div class="proj-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="display" style="font-size:17px;">Territory Hunter</strong>
+            <span class="pill pill-cobalt">GRIDPULSE · PYTHON</span>
+          </div>
+          <p style="font-size:13px;color:var(--neutral-700);margin-bottom:10px;">Autonomous territory-control strategy combining orb interception with contested-frontier 3&times;3 PULSE bursts.</p>
+          <div class="mono" style="font-size:11.5px;color:var(--neutral-500);">Entry peak automated rating: 1,486 &middot; 126 recorded matches</div>
+        </div>
+        <div class="proj-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="display" style="font-size:17px;">Orb Sprinter</strong>
+            <span class="pill pill-stone">GRIDPULSE · TYPESCRIPT</span>
+          </div>
+          <p style="font-size:13px;color:var(--neutral-700);margin-bottom:10px;">High-mobility DASH strategy tuned for rapid early-game energy dominance on dense wall maps.</p>
+          <div class="mono" style="font-size:11.5px;color:var(--neutral-500);">Validated v2 &middot; Public replay available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- L13 PRIVACY SETTINGS -->
+  <section id="panel-privacy" class="panel">
+    <div class="card">
+      <span class="pill pill-cobalt" style="margin-bottom:8px;">L13 · SERVER-ENFORCED PRIVACY</span>
+      <h2 class="display" style="font-size:24px;margin-bottom:4px;">Profile &amp; Ranking Privacy Controls</h2>
+      <p style="font-size:13.5px;color:var(--neutral-500);margin-bottom:18px;">Billing country, email, payment info, and private source code are never exposed publicly.</p>
+      <div class="priv-row"><div><strong>Public Profile Visibility</strong><div style="font-size:12.5px;color:var(--neutral-500);">Allow sharing your profile at /u/alex_dev</div></div><span class="toggle-pill on">ENABLED</span></div>
+      <div class="priv-row"><div><strong>Participate in Country Rankings</strong><div style="font-size:12.5px;color:var(--neutral-500);">Optional self-declared country (independent of billing region)</div></div><span class="toggle-pill on">ENABLED · NG</span></div>
+      <div class="priv-row"><div><strong>Display Programming Activity Heatmap</strong><div style="font-size:12.5px;color:var(--neutral-500);">Show legitimate activity counts on your public profile</div></div><span class="toggle-pill on">ENABLED</span></div>
+      <div class="priv-row"><div><strong>Allow Approved Recruiter Discovery</strong><div style="font-size:12.5px;color:var(--neutral-500);">Disabled by default — explicit opt-in required</div></div><span class="toggle-pill off">DISABLED</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const hg = document.getElementById('heatGrid');
+  const pattern = [0,1,2,0,1,3,2,1,0,0,2,3,1,2,0,1,1,2,3,2,1,0,2,3,2,1, 1,2,0,1,2,2,3,0,1,2,1,0,3,2,1,0,2,2,1,3,2,1,1,0,2,3, 0,1,1,2,0,1,2,3,2,1,0,1,2,2,3,1,0,1,2,2,0,1,3,2,1,2];
+  pattern.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'h-cell' + (v ? ' h-' + v : '');
+    hg.appendChild(d);
+  });
+</script>
+</body>
+</html>

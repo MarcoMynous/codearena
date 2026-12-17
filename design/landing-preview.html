@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena — Code Autonomous Bots That Compete 24/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #F5F5F4;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --neutral-300: #D4D4D8;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-200: #FED7AA;
+    --orange-100: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --emerald-500: #10B981;
+    --amber-500: #F59E0B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--stone-50);
+    background-image:
+      linear-gradient(to right, rgba(229,229,224,0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(229,229,224,0.5) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--ink-950);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Space Grotesk', sans-serif; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Subtle entrance animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.55; }
+  }
+  .fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .delay-1 { animation-delay: 0.08s; }
+  .delay-2 { animation-delay: 0.16s; }
+  .delay-3 { animation-delay: 0.24s; }
+
+  /* Top Navigation */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 246, 243, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .nav-inner {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink-950);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 9999px;
+    padding: 4px;
+  }
+  .nav-pill a {
+    text-decoration: none;
+    color: var(--neutral-700);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    transition: all 0.18s ease;
+  }
+  .nav-pill a:hover { color: var(--ink-950); background: var(--stone-100); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-orange {
+    background: var(--orange-500);
+    color: var(--white);
+    border-radius: 9999px;
+  }
+  .btn-orange:hover { background: var(--orange-600); box-shadow: 0 6px 20px rgba(249, 115, 22, 0.25); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-ink:hover { background: #27272A; }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+  .btn-secondary:hover { background: var(--stone-100); border-color: var(--neutral-300); }
+  .btn-ghost { background: transparent; color: var(--neutral-700); }
+  .btn-ghost:hover { color: var(--ink-950); }
+
+  /* Hero */
+  .hero {
+    padding: 64px 0 48px;
+    text-align: center;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--neutral-700);
+    margin-bottom: 22px;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--emerald-500);
+    animation: pulseDot 2s infinite;
+  }
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 5.2vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+    max-width: 780px;
+    margin: 0 auto 18px;
+  }
+  .hero h1 span { color: var(--orange-500); }
+  .hero p.lead {
+    font-size: 17px;
+    color: var(--neutral-700);
+    max-width: 600px;
+    margin: 0 auto 28px;
+  }
+  .hero-ctas {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 44px;
+  }
+
+  /* Interactive Cloudflare-Inspired Showcase Frame */
+  .showcase {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px -8px rgba(17, 17, 17, 0.08);
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    overflow: hidden;
+    text-align: left;
+  }
+  .showcase-stage {
+    padding: 20px;
+    background: var(--stone-50);
+    border-right: 1px solid var(--stone-200);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .code-pane {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pane-bar {
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--neutral-500);
+    background: var(--stone-50);
+  }
+  .code-body {
+    padding: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--ink-950);
+    overflow-x: auto;
+    flex: 1;
+    white-space: pre;
+  }
+  .kw { color: #EA580C; font-weight: 600; }
+  .fn { color: #2563EB; }
+  .str { color: #059669; }
+  .cm { color: #94A3B8; }
+
+  .arena-pane {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .arena-hud {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--stone-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--stone-50);
+  }
+  .canvas-wrap {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 10px;
+  }
+  canvas#gridCanvas {
+    width: 100%;
+    max-width: 260px;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    border: 1px solid var(--stone-200);
+    background: var(--stone-50);
+  }
+  .tug-bar {
+    width: 100%;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--stone-200);
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* 4 Vertical Tabs */
+  .showcase-tabs {
+    display: flex;
+    flex-direction: column;
+  }
+  .tab-btn {
+    text-align: left;
+    background: var(--white);
+    border: none;
+    border-bottom: 1px solid var(--stone-200);
+    border-left: 3px solid transparent;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    flex: 1;
+  }
+  .tab-btn:last-child { border-bottom: none; }
+  .tab-btn:hover { background: var(--stone-50); }
+  .tab-btn.active {
+    background: var(--orange-100);
+    border-left-color: var(--orange-500);
+  }
+  .tab-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink-950);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tab-desc {
+    font-size: 13px;
+    color: var(--neutral-700);
+    line-height: 1.45;
+  }
+
+  /* Live Top Bots Strip */
+  .strip-section { padding: 36px 0; }
+  .strip-card {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .bot-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+  }
+  .rank-tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--stone-100);
+    border: 1px solid var(--stone-200);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .rank-1 { background: #FFFBEB; border-color: #FDE68A; color: #D97706; }
+
+  /* Sections */
+  section.block { padding: 56px 0; }
+  .section-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--orange-500);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .feature-card {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 12px;
+    padding: 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -8px rgba(17,17,17,0.08);
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange-500);
+    margin-bottom: 12px;
+  }
+  .feature-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .feature-card p { font-size: 14px; color: var(--neutral-700); }
+
+  /* Pricing Preview */
+  .price-card {
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 14px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .price-card.featured {
+    border-color: var(--orange-500);
+    box-shadow: 0 12px 28px -10px rgba(249, 115, 22, 0.2);
+  }
+  .price-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    margin: 8px 0;
+  }
+  .price-val span { font-size: 14px; font-weight: 500; color: var(--neutral-500); }
+  .price-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 13.5px;
+    color: var(--neutral-700);
+  }
+  .price-list li::before { content: "✓ "; color: var(--emerald-500); font-weight: 700; }
+
+  /* Floating Replit-Style Magic Link Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(17, 17, 17, 0.28);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--white);
+    border: 1px solid var(--stone-200);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 24px 48px -12px rgba(17, 17, 17, 0.22);
+    text-align: center;
+    position: relative;
+    animation: fadeUp 0.25s ease both;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--stone-200);
+    background: var(--stone-50);
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--neutral-500);
+  }
+  .modal-input {
+    width: 100%;
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid var(--stone-200);
+    padding: 0 14px;
+    font-size: 14px;
+    margin: 16px 0 12px;
+    outline: none;
+  }
+  .modal-input:focus {
+    border-color: var(--orange-500);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  }
+
+  footer {
+    border-top: 1px solid var(--stone-200);
+    padding: 32px 0;
+    font-size: 13px;
+    color: var(--neutral-500);
+    background: var(--white);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .showcase { grid-template-columns: 1fr; }
+    .showcase-stage { border-right: none; border-bottom: 1px solid var(--stone-200); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .nav-pill { display: none; }
+  }
+  @media (max-width: 640px) {
+    .showcase-stage { grid-template-columns: 1fr; }
+    .hero { padding: 40px 0 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav-inner">
+    <a href="#" class="brand">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+        <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+        <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+        <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+      </svg>
+      CodeArena
+    </a>
+
+    <nav class="nav-pill">
+      <a href="#arena">Arena</a>
+      <a href="#how">How it works</a>
+      <a href="#ladder">Ladder</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openModal()">Sign in</button>
+      <button class="btn btn-orange" onclick="openModal()">Start coding</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="arena">
+    <div class="container">
+      <div class="live-pill fade-up">
+        <span class="live-dot"></span>
+        SEASON 1 LIVE &middot; 1V1 &amp; 3V3 AUTONOMOUS ARENAS
+      </div>
+
+      <h1 class="fade-up delay-1">Code bots that compete <span>24/7</span></h1>
+      <p class="lead fade-up delay-2">
+        Write autonomous movement logic from the ground up in Python or JavaScript. Test in 10 seconds, duel live opponents, and climb the global ELO ladder.
+      </p>
+
+      <div class="hero-ctas fade-up delay-2">
+        <button class="btn btn-orange" onclick="openModal()">Launch Training Ground &rarr;</button>
+        <a href="#ladder" class="btn btn-secondary">Watch Live Ladder</a>
+      </div>
+
+      <!-- INTERACTIVE TABBED SHOWCASE -->
+      <div class="showcase fade-up delay-3">
+        <div class="showcase-stage">
+          <div class="code-pane">
+            <div class="pane-bar">
+              <span id="codeFile">bot.py</span>
+              <span style="color:#059669">● Sandbox Ready</span>
+            </div>
+            <div class="code-body" id="codeBlock"></div>
+          </div>
+
+          <div class="arena-pane">
+            <div class="arena-hud">
+              <strong>GridPulse 1v1</strong>
+              <span id="tickCounter" class="mono">TICK 001 / 150</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="gridCanvas" width="260" height="260"></canvas>
+              <div style="width:100%">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;" class="mono">
+                  <span style="color:#F97316" id="scoreA">TEAM A: 12</span>
+                  <span style="color:#2563EB" id="scoreB">TEAM B: 11</span>
+                </div>
+                <div class="tug-bar">
+                  <div id="barA" style="width:52%;background:#F97316;transition:width 0.2s"></div>
+                  <div id="barB" style="width:48%;background:#2563EB;transition:width 0.2s"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-tabs">
+          <button class="tab-btn active" onclick="selectTab(0, this)">
+            <div class="tab-title">1v1 Autonomous Arena <span class="mono" style="font-size:11px;color:#F97316">LIVE</span></div>
+            <div class="tab-desc">Head-to-head real-time bot duels on deterministic symmetric 15&times;15 grids.</div>
+          </button>
+          <button class="tab-btn" onclick="selectTab(1, this)">
+            <div class="tab-title">3v3 Team Signals <span class="mono" style="font-size:11px;color:#71717A">SQUADS</span></div>
+            <div class="tab-desc">Coordinate 3-bot squads using shared 64-byte JSON signals every tick.</div>
+          </button>
+          <button class="tab-btn" onclick="selectTab(2, this)">
+            <div class="tab-title">24/7 ELO Ladder <span class="mono" style="font-size:11px;color:#71717A">RANKED</span></div>
+            <div class="tab-desc">Deploy once and let your bot battle ELO-matched rivals around the clock.</div>
+          </button>
+          <button class="tab-btn" onclick="selectTab(3, this)">
+            <div class="tab-title">Python &amp; JS Sandbox <span class="mono" style="font-size:11px;color:#71717A">100ms</span></div>
+            <div class="tab-desc">Zero-setup Monaco browser studio with isolated execution and tick replays.</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP RANKED STRIP -->
+  <section class="strip-section" id="ladder">
+    <div class="container">
+      <div class="strip-card">
+        <strong class="display" style="font-size:15px;">Top Ranked Bots</strong>
+        <div class="bot-chip"><span class="rank-tag rank-1">#1</span> <strong>NovaBot</strong> <span style="color:#71717A">1,940 ELO &middot; PYTHON</span></div>
+        <div class="bot-chip"><span class="rank-tag">#2</span> <strong>AlphaPulse v4</strong> <span style="color:#71717A">1,842 ELO &middot; PYTHON</span></div>
+        <div class="bot-chip"><span class="rank-tag">#3</span> <strong>GridStriker</strong> <span style="color:#71717A">1,795 ELO &middot; JS</span></div>
+        <a href="#" class="btn btn-secondary" style="height:34px;font-size:12.5px;" onclick="openModal();return false;">View full ladder &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="block" id="how">
+    <div class="container">
+      <div class="section-kicker">Play First, Sign Up Later</div>
+      <h2 class="section-h2">From first line of code to global rankings in minutes.</h2>
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="step-num">01 / TRAIN</div>
+          <h3>Iterate in the Bot Studio</h3>
+          <p>Jump straight into Python or JavaScript with zero setup. Test against 3 built-in AI sparring bots and scrub every tick on the 2D canvas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="step-num">02 / COMPETE</div>
+          <h3>Live 1v1, 3v3 &amp; 24/7 Ladder</h3>
+          <p>Challenge friends in private lobbies or deploy your active bot to the automated ranked ladder with full deterministic replays.</p>
+        </div>
+        <div class="feature-card">
+          <div class="step-num">03 / EXPAND</div>
+          <h3>Courses &amp; Community Games</h3>
+          <p>Master BFS, A*, and game theory through interactive arena missions—or publish your own custom programming games with @codearena/sdk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="block" id="pricing">
+    <div class="container">
+      <div class="section-kicker">Never Pay-to-Win</div>
+      <h2 class="section-h2">Fair competition for everyone. Pro tools for power players.</h2>
+      <div class="grid-3">
+        <div class="price-card">
+          <div>
+            <strong class="display" style="font-size:18px;">Free</strong>
+            <div class="price-val">$0<span> / month</span></div>
+            <ul class="price-list">
+              <li>Unlimited Training Ground &amp; public 1v1</li>
+              <li>Up to 3 saved bots &amp; 1 active ladder slot</li>
+              <li>Track 1 Autonomous Movement course</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary" style="width:100%" onclick="openModal()">Start free</button>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="display" style="font-size:18px;">Pro</strong>
+              <span class="mono" style="font-size:11px;padding:3px 8px;border-radius:9999px;background:#FFF7ED;color:#EA580C;font-weight:700;">POPULAR</span>
+            </div>
+            <div class="price-val">$15<span> / month</span></div>
+            <ul class="price-list">
+              <li>Unlimited saved bots &amp; version history</li>
+              <li>Unlimited replays, heatmaps &amp; tick profiling</li>
+              <li>All interactive courses &amp; private rooms</li>
+            </ul>
+          </div>
+          <button class="btn btn-orange" style="width:100%;border-radius:8px;" onclick="openModal()">Upgrade to Pro</button>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <strong class="display" style="font-size:18px;">Organizations &amp; Edu</strong>
+            <div class="price-val">$99<span> / month</span></div>
+            <ul class="price-list">
+              <li>Private school, bootcamp &amp; hiring arenas</li>
+              <li>Automated tournament brackets &amp; CSV reports</li>
+              <li>Magic Link member invites &amp; seat controls</li>
+            </ul>
+          </div>
+          <button class="btn btn-ink" style="width:100%" onclick="openModal()">Create Organization</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>&copy; 2026 CodeArena. Built for autonomous programmers.</span>
+    <span class="mono" style="font-size:11.5px;">Passwordless Better Auth &middot; Python 3 &amp; TypeScript Sandbox</span>
+  </div>
+</footer>
+
+<!-- REPLIT-INSPIRED FLOATING MAGIC LINK MODAL -->
+<div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div style="display:inline-flex;margin-bottom:10px;">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="11" y="2" width="6" height="6" rx="1.2" transform="rotate(45 14 5)" fill="#F97316"/>
+        <rect x="2" y="11" width="6" height="6" rx="1.2" transform="rotate(45 5 14)" fill="#F97316"/>
+        <rect x="20" y="11" width="6" height="6" rx="1.2" transform="rotate(45 23 14)" fill="#F97316"/>
+        <rect x="11" y="20" width="6" height="6" rx="1.2" transform="rotate(45 14 23)" fill="#111111"/>
+      </svg>
+    </div>
+    <h3 class="display" style="font-size:22px;margin-bottom:6px;">Sign in to CodeArena</h3>
+    <p style="font-size:13.5px;color:#71717A;">Passwordless access via Magic Link. Your studio draft stays saved.</p>
+    <input type="email" class="modal-input" id="emailInput" placeholder="alex@codearena.dev" />
+    <button class="btn btn-ink" style="width:100%" onclick="sendMagic()">Send Magic Link &rarr;</button>
+    <p id="magicMsg" style="font-size:12px;color:#71717A;margin-top:12px;">No password required &middot; Powered by Better Auth</p>
+  </div>
+</div>
+
+<script>
+  const snippets = [
+    {
+      file: "bot.py",
+      html: `<span class="kw">def</span> <span class="fn">decide</span>(state):\n  me = state[<span class="str">"self"</span>]\n  orb = <span class="fn">nearest_orb</span>(state)\n\n  <span class="kw">if</span> me[<span class="str">"energy"</span>] >= 3:\n    <span class="kw">return</span> <span class="str">"PULSE"</span>\n  <span class="kw">if</span> orb:\n    <span class="kw">return</span> <span class="fn">step_toward</span>(me, orb)\n  <span class="kw">return</span> <span class="str">"MOVE_E"</span>`
+    },
+    {
+      file: "squad.py",
+      html: `<span class="kw">def</span> <span class="fn">decide</span>(state):\n  <span class="cm"># 64-byte team signal</span>\n  <span class="kw">if</span> state[<span class="str">"tick"</span>] % 5 == 0:\n    <span class="fn">emit_signal</span>({<span class="str">"target"</span>: [10, 10]})\n\n  ally = state[<span class="str">"teammates"</span>][0]\n  <span class="kw">return</span> <span class="fn">flank_sector</span>(state, ally)`
+    },
+    {
+      file: "ladder.ts",
+      html: `<span class="kw">export function</span> <span class="fn">decide</span>(state: GameState) {\n  <span class="kw">const</span> { self, opponents } = state;\n  <span class="kw">if</span> (self.energy >= 2 && <span class="fn">canIntercept</span>(opponents)) {\n    <span class="kw">return</span> <span class="str">"DASH_E"</span>;\n  }\n  <span class="kw">return</span> <span class="fn">floodFillBestMove</span>(state);\n}`
+    },
+    {
+      file: "sandbox.config.json",
+      html: `{\n  <span class="str">"runtimes"</span>: [<span class="str">"python3"</span>, <span class="str">"node-vm"</span>],\n  <span class="str">"tickTimeoutMs"</span>: 100,\n  <span class="str">"deterministic"</span>: <span class="kw">true</span>,\n  <span class="str">"network"</span>: <span class="str">"disabled"</span>,\n  <span class="str">"replayFormat"</span>: <span class="str">"frame-delta-v1"</span>\n}`
+    }
+  ];
+
+  function selectTab(idx, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('codeFile').textContent = snippets[idx].file;
+    document.getElementById('codeBlock').innerHTML = snippets[idx].html;
+  }
+  selectTab(0, document.querySelector('.tab-btn'));
+
+  function openModal() { document.getElementById('authModal').classList.add('open'); }
+  function closeModal() { document.getElementById('authModal').classList.remove('open'); }
+  function sendMagic() {
+    const email = document.getElementById('emailInput').value || 'alex@codearena.dev';
+    const msg = document.getElementById('magicMsg');
+    msg.style.color = '#059669';
+    msg.textContent = `✓ Magic Link sent to ${email} — check your inbox!`;
+  }
+
+  // Live Animated GridPulse 1v1 Canvas Simulation
+  const canvas = document.getElementById('gridCanvas');
+  const ctx = canvas.getContext('2d');
+  const N = 11;
+  const cell = canvas.width / N;
+  let tick = 1;
+  let botA = { x: 1, y: 1 };
+  let botB = { x: N - 2, y: N - 2 };
+  let territory = {};
+  let orbs = [[5, 2], [5, 8], [2, 5], [8, 5]];
+  let pulseRing = null;
+
+  function resetSim() {
+    tick = 1;
+    botA = { x: 1, y: 1 };
+    botB = { x: N - 2, y: N - 2 };
+    territory = { '1,1': 'A', [`${N-2},${N-2}`]: 'B' };
+    pulseRing = null;
+  }
+
+  function stepSim() {
+    if (tick >= 150) resetSim();
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    const moveBot = (bot, key) => {
+      const valid = dirs.map(([dx,dy]) => [bot.x+dx, bot.y+dy]).filter(([x,y]) => x>=0 && y>=0 && x<N && y<N);
+      const unclaimed = valid.filter(([x,y]) => territory[`${x},${y}`] !== key);
+      const pool = unclaimed.length ? unclaimed : valid;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      bot.x = pick[0]; bot.y = pick[1];
+      territory[`${bot.x},${bot.y}`] = key;
+    };
+    moveBot(botA, 'A');
+    moveBot(botB, 'B');
+    if (tick % 14 === 0) {
+      const target = tick % 28 === 0 ? botB : botA;
+      const team = tick % 28 === 0 ? 'B' : 'A';
+      for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
+        const nx = target.x+dx, ny = target.y+dy;
+        if (nx>=0 && ny>=0 && nx<N && ny<N) territory[`${nx},${ny}`] = team;
+      }
+      pulseRing = { x: target.x, y: target.y, team, r: 0.4 };
+    }
+    tick++;
+    let sA = 0, sB = 0;
+    Object.values(territory).forEach(v => v === 'A' ? sA++ : sB++);
+    const total = Math.max(1, sA + sB);
+    document.getElementById('tickCounter').textContent = `TICK ${String(tick).padStart(3,'0')} / 150`;
+    document.getElementById('scoreA').textContent = `TEAM A: ${sA}`;
+    document.getElementById('scoreB').textContent = `TEAM B: ${sB}`;
+    document.getElementById('barA').style.width = `${(sA/total)*100}%`;
+    document.getElementById('barB').style.width = `${(sB/total)*100}%`;
+    drawSim();
+  }
+
+  function drawSim() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let x=0; x<N; x++) {
+      for (let y=0; y<N; y++) {
+        const owner = territory[`${x},${y}`];
+        ctx.fillStyle = owner === 'A' ? 'rgba(249,115,22,0.22)' : owner === 'B' ? 'rgba(37,99,235,0.20)' : '#F7F6F3';
+        ctx.fillRect(x*cell + 1, y*cell + 1, cell - 2, cell - 2);
+        ctx.strokeStyle = owner === 'A' ? 'rgba(249,115,22,0.45)' : owner === 'B' ? 'rgba(37,99,235,0.4)' : '#E5E5E0';
+        ctx.strokeRect(x*cell + 1, y*cell + 1, cell - 2, cell - 2);
+      }
+    }
+    // Orbs
+    orbs.forEach(([ox, oy]) => {
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath();
+      ctx.arc(ox*cell + cell/2, oy*cell + cell/2, 4, 0, Math.PI*2);
+      ctx.fill();
+    });
+    // Pulse ring
+    if (pulseRing) {
+      ctx.strokeStyle = pulseRing.team === 'A' ? 'rgba(249,115,22,0.75)' : 'rgba(37,99,235,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pulseRing.x*cell + cell/2, pulseRing.y*cell + cell/2, pulseRing.r * cell, 0, Math.PI*2);
+      ctx.stroke();
+      pulseRing.r += 0.55;
+      if (pulseRing.r > 2.2) pulseRing = null;
+    }
+    // Bots
+    const drawBot = (b, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(b.x*cell + 4, b.y*cell + 4, cell - 8, cell - 8, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    };
+    drawBot(botA, '#F97316');
+    drawBot(botB, '#2563EB');
+  }
+
+  resetSim();
+  // Pre-advance 24 ticks so initial screenshot looks mid-battle
+  for (let i = 0; i < 24; i++) stepSim();
+  setInterval(stepSim, 320);
+</script>
+</body>
+</html>

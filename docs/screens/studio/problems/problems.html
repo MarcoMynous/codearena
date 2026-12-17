@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Studio — Problem Library &amp; Practice Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Workspace Header */
+  header {
+    background: var(--white); border-bottom: 1px solid var(--stone-200);
+    height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .left-nav { display: flex; align-items: center; gap: 12px; }
+  .back-link { font-size: 13px; font-weight: 600; color: var(--neutral-500); text-decoration: none; }
+  .mode-tabs { display: inline-flex; background: var(--stone-100); border-radius: 8px; padding: 3px; gap: 3px; }
+  .mode-tab {
+    border: none; background: transparent; padding: 5px 12px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--neutral-700); cursor: pointer;
+  }
+  .mode-tab.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-amber { background: var(--amber-50); color: var(--amber-600); border: 1px solid #FDE68A; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* S03 / S04 / S05: 3-PANE PRACTICE WORKSPACE */
+  .ide-grid {
+    display: grid; grid-template-columns: 380px 1fr 330px;
+    height: calc(100vh - 56px); min-height: 760px;
+  }
+  .pane { border-right: 1px solid var(--stone-200); display: flex; flex-direction: column; overflow: hidden; }
+  .pane:last-child { border-right: none; }
+  .pane-tabs {
+    background: var(--stone-50); border-bottom: 1px solid var(--stone-200);
+    padding: 8px 14px; display: flex; gap: 6px; align-items: center;
+  }
+  .p-tab {
+    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+    border: none; background: transparent; color: var(--neutral-500); cursor: pointer;
+  }
+  .p-tab.active { background: var(--white); color: var(--ink-950); border: 1px solid var(--stone-200); }
+
+  .pane-body { padding: 18px; overflow-y: auto; flex: 1; background: var(--white); }
+  .hint-card {
+    background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 10px; font-size: 13px;
+  }
+  .hint-card.locked { opacity: 0.7; }
+
+  /* Center Monaco + Console */
+  .editor-wrap { display: flex; flex-direction: column; height: 100%; background: #141416; }
+  .editor-bar {
+    background: #1C1C1F; border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; color: #E4E4E7; font-size: 12px;
+  }
+  .code-area {
+    flex: 1; padding: 16px 18px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    line-height: 1.65; color: #E4E4E7; overflow-y: auto;
+  }
+  .ln { color: #52525B; display: inline-block; width: 26px; user-select: none; }
+  .kw { color: #FB923C; } .fn { color: #60A5FA; } .st { color: #34D399; } .cm { color: #71717A; }
+
+  .console-pane {
+    height: 235px; background: var(--white); border-top: 1px solid var(--stone-200);
+    display: flex; flex-direction: column;
+  }
+  .console-body { padding: 14px 16px; flex: 1; overflow-y: auto; font-size: 12.5px; }
+  .verdict-box {
+    background: var(--emerald-50); border: 1px solid #A7F3D0; border-radius: 10px;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .console-foot {
+    padding: 10px 16px; border-top: 1px solid var(--stone-200); background: var(--stone-50);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Right AI Coach (S04) */
+  .ai-pane { background: var(--stone-50); }
+  .ai-msg {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 12px;
+    padding: 13px 14px; font-size: 13px; color: var(--neutral-700); margin-bottom: 12px;
+  }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ai-chip {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 8px;
+    padding: 5px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--ink-950);
+  }
+  .ai-chip.active { border-color: var(--orange-500); background: var(--orange-50); color: var(--orange-600); }
+
+  /* S02 Problem Library */
+  .lib-wrap { max-width: 1140px; margin: 0 auto; padding: 28px 24px 64px; }
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 18px; }
+  .filter-input {
+    flex: 1; min-width: 220px; height: 38px; border-radius: 9px; border: 1px solid var(--stone-200);
+    padding: 0 12px; background: var(--white); font-size: 13px;
+  }
+  .lib-card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; padding: 12px 16px; background: var(--stone-50); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-500); text-transform: uppercase; border-bottom: 1px solid var(--stone-200); }
+  td { padding: 13px 16px; border-bottom: 1px solid var(--stone-100); }
+</style>
+</head>
+<body>
+<header>
+  <div class="left-nav">
+    <a href="../home/home.html" class="back-link">&larr; Studio</a>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="switchView('workspace', this)">S03–S05 · Practice Workspace</button>
+      <button class="mode-tab" onclick="switchView('library', this)">S02 · Problem Library</button>
+    </div>
+    <span class="mono" style="font-size:12px;color:var(--neutral-500);">Shortest Path in a Grid (v1.2)</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="pill pill-emerald">● Saved (IndexedDB + Server)</span>
+    <span class="pill pill-stone">Self-Paced · No ELO Impact</span>
+  </div>
+</header>
+
+<!-- S03 / S04 / S05 PRACTICE WORKSPACE -->
+<section id="view-workspace" class="view active">
+  <div class="ide-grid">
+    <!-- LEFT: DESCRIPTION & PROGRESSIVE HINTS -->
+    <div class="pane">
+      <div class="pane-tabs">
+        <button class="p-tab active">Description</button>
+        <button class="p-tab">Hints (4)</button>
+        <button class="p-tab">Editorial</button>
+        <button class="p-tab">Submissions</button>
+      </div>
+      <div class="pane-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-amber">MEDIUM</span>
+          <span class="mono" style="font-size:11px;color:var(--neutral-500);">Graph Theory &middot; BFS</span>
+        </div>
+        <h1 class="display" style="font-size:21px;margin-bottom:8px;">Shortest Path in a Grid</h1>
+        <p style="font-size:13.5px;color:var(--neutral-700);margin-bottom:14px;">
+          Given an <code>N &times; M</code> grid containing passable cells (<code>0</code>) and walls (<code>1</code>), return the minimum number of orthogonal steps from <code>(0, 0)</code> to <code>(N-1, M-1)</code>, or <code>-1</code> if unreachable.
+        </p>
+
+        <div style="background:var(--stone-50);border:1px solid var(--stone-200);border-radius:10px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:16px;">
+          <div style="color:var(--neutral-500);margin-bottom:4px;">EXAMPLE 1</div>
+          <div>Input: grid = [[0,0,0],[1,1,0],[0,0,0]]</div>
+          <div>Output: <strong>4</strong></div>
+          <div style="color:var(--neutral-500);margin-top:6px;">Limits: 2.0s &middot; 256 MB</div>
+        </div>
+
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--orange-600);margin-bottom:8px;">PROGRESSIVE HINTS (FREE)</div>
+        <div class="hint-card">
+          <strong style="font-size:12px;color:var(--ink-950);">Level 1 · Conceptual Hint</strong>
+          <p style="margin-top:3px;color:var(--neutral-700);">Consider how you can avoid visiting the same grid cell more than once.</p>
+        </div>
+        <div class="hint-card">
+          <strong style="font-size:12px;color:var(--ink-950);">Level 2 · Algorithmic Hint</strong>
+          <p style="margin-top:3px;color:var(--neutral-700);">A FIFO queue explores unweighted cells in strictly increasing order of distance.</p>
+        </div>
+        <div class="hint-card locked">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;">Level 3 · Implementation Guidance</strong>
+            <span class="mono" style="font-size:11px;color:var(--cobalt-600);">Reveal</span>
+          </div>
+        </div>
+        <div class="hint-card locked">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;">Level 4 · Complete Explanation</strong>
+            <span class="mono" style="font-size:11px;color:var(--cobalt-600);">Request Full</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: MONACO EDITOR + TESTING CONSOLE -->
+    <div class="pane">
+      <div class="editor-wrap">
+        <div class="editor-bar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong class="mono">solution.py</strong>
+            <select style="background:#27272A;color:#fff;border:1px solid #3F3F46;border-radius:6px;padding:3px 8px;font-size:12px;">
+              <option>Python 3.12</option>
+              <option>JavaScript (Node)</option>
+              <option>TypeScript</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;color:#A1A1AA;" class="mono">
+            <span>Import</span><span>&middot;</span><span>Export</span><span>&middot;</span><span>Reset</span>
+          </div>
+        </div>
+        <div class="code-area">
+          <div><span class="ln">1</span><span class="kw">from</span> collections <span class="kw">import</span> deque</div>
+          <div><span class="ln">2</span></div>
+          <div><span class="ln">3</span><span class="kw">def</span> <span class="fn">shortest_path</span>(grid: list[list[int]]) -&gt; int:</div>
+          <div><span class="ln">4</span>    rows, cols = len(grid), len(grid[0])</div>
+          <div><span class="ln">5</span>    <span class="kw">if</span> grid[0][0] == 1 <span class="kw">or</span> grid[rows-1][cols-1] == 1:</div>
+          <div><span class="ln">6</span>        <span class="kw">return</span> -1</div>
+          <div><span class="ln">7</span>    q = deque([(0, 0, 0)])</div>
+          <div><span class="ln">8</span>    visited = {(0, 0)}</div>
+          <div><span class="ln">9</span>    <span class="kw">while</span> q:</div>
+          <div><span class="ln">10</span>        r, c, dist = q.popleft()</div>
+          <div><span class="ln">11</span>        <span class="kw">if</span> (r, c) == (rows - 1, cols - 1):</div>
+          <div><span class="ln">12</span>            <span class="kw">return</span> dist</div>
+          <div><span class="ln">13</span>        <span class="kw">for</span> dr, dc <span class="kw">in</span> ((1,0), (-1,0), (0,1), (0,-1)):</div>
+          <div><span class="ln">14</span>            nr, nc = r + dr, c + dc</div>
+          <div><span class="ln">15</span>            <span class="kw">if</span> 0 &lt;= nr &lt; rows <span class="kw">and</span> 0 &lt;= nc &lt; cols <span class="kw">and</span> grid[nr][nc] == 0 <span class="kw">and</span> (nr, nc) <span class="kw">not in</span> visited:</div>
+          <div><span class="ln">16</span>                visited.add((nr, nc))</div>
+          <div><span class="ln">17</span>                q.append((nr, nc, dist + 1))</div>
+          <div><span class="ln">18</span>    <span class="kw">return</span> -1</div>
+        </div>
+
+        <!-- TESTING CONSOLE + S05 SUBMISSION VERDICT -->
+        <div class="console-pane">
+          <div class="pane-tabs">
+            <button class="p-tab active">Result (S05)</button>
+            <button class="p-tab">Test Cases (3)</button>
+            <button class="p-tab">Custom Input</button>
+            <button class="p-tab">Output</button>
+          </div>
+          <div class="console-body">
+            <div class="verdict-box">
+              <div>
+                <div class="display" style="font-size:17px;font-weight:700;color:var(--emerald-600);">✓ Accepted — Practice Submission</div>
+                <div class="mono" style="font-size:11.5px;color:var(--neutral-700);">Correctness: 100% &middot; Tests passed: 12/12 &middot; Runtime: 42 ms &middot; Memory: 14 MB</div>
+              </div>
+              <span class="pill pill-emerald">SOLVED</span>
+            </div>
+            <div style="font-size:12px;color:var(--neutral-500);">
+              Immutable submission <code>sub_pr_90412</code> recorded. Distinct solved count updated (+1). Official Coding Duel ELO unchanged.
+            </div>
+          </div>
+          <div class="console-foot">
+            <span class="mono" style="font-size:11.5px;color:var(--neutral-500);">⌘+Enter to Run Sample Cases</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary">▶ Run Code</button>
+              <button class="btn btn-orange">Submit Solution</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CODEARENA INTELLIGENCE (S04) -->
+    <div class="pane ai-pane">
+      <div class="pane-tabs" style="justify-content:space-between;">
+        <strong class="display" style="font-size:14px;">CodeArena Intelligence</strong>
+        <span class="mono" style="font-size:10.5px;color:var(--orange-600);">12 / 30 PRO</span>
+      </div>
+      <div class="pane-body" style="background:var(--stone-50);">
+        <p style="font-size:12px;color:var(--neutral-500);margin-bottom:10px;">Understand your code, one step at a time. Context: <code>solution.py</code> + visible tests only.</p>
+        <div class="ai-chips">
+          <span class="ai-chip">Give Me a Hint</span>
+          <span class="ai-chip active">Analyze Complexity</span>
+          <span class="ai-chip">Review My Code</span>
+          <span class="ai-chip">Optimize</span>
+        </div>
+        <div class="ai-msg">
+          <div class="mono" style="font-size:10.5px;color:var(--orange-600);margin-bottom:6px;">COMPLEXITY ANALYSIS</div>
+          <p style="margin-bottom:8px;">Your BFS implementation visits each cell at most once because <code>visited.add((nr, nc))</code> happens immediately on enqueue.</p>
+          <div class="mono" style="font-size:11.5px;background:var(--stone-50);padding:8px;border-radius:7px;border:1px solid var(--stone-200);">
+            Time: O(N &times; M)<br>
+            Space: O(N &times; M)
+          </div>
+          <p style="margin-top:8px;font-size:12px;color:var(--neutral-500);">Tip: If memory is tight on 2000&times;2000 grids, consider marking a bytearray instead of a Python tuple set.</p>
+        </div>
+        <div style="font-size:11.5px;color:var(--neutral-500);border-top:1px solid var(--stone-200);padding-top:10px;">
+          Never rewrites code silently. Disabled automatically during ranked Arena duels.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S02: PROBLEM LIBRARY -->
+<section id="view-library" class="view">
+  <div class="lib-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--orange-600);font-weight:700;">S02 · CURATED PRACTICE CATALOG</div>
+        <h1 class="display" style="font-size:30px;">Problem Library</h1>
+        <p style="font-size:14px;color:var(--neutral-700);">Develop the algorithmic skills that make you a stronger competitor.</p>
+      </div>
+      <span class="pill pill-emerald">24 / 48 Distinct Solved</span>
+    </div>
+
+    <div class="filter-bar">
+      <input class="filter-input" type="text" placeholder="Search problems by title or topic..." />
+      <select class="filter-input" style="flex:0 0 150px;"><option>All Difficulties</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select class="filter-input" style="flex:0 0 170px;"><option>All Topics</option><option>Graph Theory</option><option>Dynamic Programming</option><option>Arrays &amp; Hashing</option></select>
+      <select class="filter-input" style="flex:0 0 150px;"><option>All Statuses</option><option>Not Attempted</option><option>In Progress</option><option>Solved</option></select>
+    </div>
+
+    <div class="lib-card">
+      <table>
+        <thead>
+          <tr><th>Status</th><th>Problem Title</th><th>Topic</th><th>Difficulty</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="pill pill-emerald">Solved</span></td><td><strong>Array Pair Sum</strong></td><td>Arrays &amp; Hashing</td><td><span class="pill pill-emerald">Easy</span></td><td><button class="btn btn-secondary" onclick="switchView('workspace', document.querySelectorAll('.mode-tab')[0])">Review</button></td></tr>
+          <tr><td><span class="pill pill-orange">In Progress</span></td><td><strong>Shortest Path in a Grid</strong></td><td>Graph Theory</td><td><span class="pill pill-amber">Medium</span></td><td><button class="btn btn-orange" onclick="switchView('workspace', document.querySelectorAll('.mode-tab')[0])">Resume</button></td></tr>
+          <tr><td><span class="pill pill-stone">Not Attempted</span></td><td><strong>Minimum Network Cost</strong></td><td>Graph Algorithms</td><td><span class="pill pill-amber">Medium</span></td><td><button class="btn btn-ink" onclick="switchView('workspace', document.querySelectorAll('.mode-tab')[0])">Solve</button></td></tr>
+          <tr><td><span class="pill pill-stone">Not Attempted</span></td><td><strong>Optimal Resource Allocation</strong></td><td>Dynamic Programming</td><td><span class="pill pill-stone">Hard</span></td><td><button class="btn btn-ink" onclick="switchView('workspace', document.querySelectorAll('.mode-tab')[0])">Solve</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  function switchView(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Ladder — Competitive Intelligence, Match History &amp; Achievements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --rose-600: #E11D48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--stone-200); position: sticky; top: 0; z-index: 30; }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+
+  .topic-row { margin-bottom: 14px; }
+  .topic-row:last-child { margin-bottom: 0; }
+  .t-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .t-track { height: 9px; background: var(--stone-100); border-radius: 999px; overflow: hidden; }
+  .t-fill { height: 100%; border-radius: 999px; }
+
+  .ai-panel { background: var(--ink-950); color: var(--white); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-500); text-transform: uppercase; border-bottom: 1px solid var(--stone-200); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--stone-100); }
+  tr:last-child td { border-bottom: none; }
+
+  .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .ach-card { background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 12px; padding: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Ladder Home</a>
+    <span class="mono" style="font-size:12px;color:var(--neutral-500);">L06 / L08 / L09 · COMPETITIVE INTELLIGENCE &amp; HISTORY</span>
+    <span class="pill pill-orange">PRO ANALYTICS · ₦8,000/MO</span>
+  </div>
+</header>
+
+<main class="container">
+  <div style="margin-bottom:20px;">
+    <div class="mono" style="font-size:11px;font-weight:700;color:var(--orange-600);">L09 · COMPETITIVE INTELLIGENCE (PRO &amp; CREATOR)</div>
+    <h1 class="display" style="font-size:30px;">Understand your competitive performance</h1>
+    <p style="font-size:14px;color:var(--neutral-700);">Pattern analysis across authorized match history with explicit sample sizes. Basic rankings and history always stay free.</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <!-- CODING DUEL TOPIC ANALYTICS -->
+    <div class="card" style="margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 class="display" style="font-size:18px;">Coding Duel Performance by Topic</h2>
+        <span class="mono" style="font-size:11px;color:var(--neutral-500);">SAMPLE SIZES SHOWN</span>
+      </div>
+      <div class="topic-row">
+        <div class="t-top"><strong>Graph Theory</strong><span class="mono" style="color:var(--emerald-600);font-weight:700;">84% (21 / 25 matches)</span></div>
+        <div class="t-track"><div class="t-fill" style="width:84%;background:var(--emerald-600);"></div></div>
+      </div>
+      <div class="topic-row">
+        <div class="t-top"><strong>Arrays &amp; Hashing</strong><span class="mono" style="color:var(--cobalt-600);font-weight:700;">74% (14 / 19 matches)</span></div>
+        <div class="t-track"><div class="t-fill" style="width:74%;background:var(--cobalt-600);"></div></div>
+      </div>
+      <div class="topic-row">
+        <div class="t-top"><strong>Greedy Algorithms</strong><span class="mono" style="color:var(--orange-600);font-weight:700;">62% (8 / 13 matches)</span></div>
+        <div class="t-track"><div class="t-fill" style="width:62%;background:var(--orange-500);"></div></div>
+      </div>
+      <div class="topic-row">
+        <div class="t-top"><strong>Dynamic Programming</strong><span class="mono" style="color:var(--rose-600);font-weight:700;">38% (8 / 21 matches)</span></div>
+        <div class="t-track"><div class="t-fill" style="width:38%;background:var(--rose-600);"></div></div>
+      </div>
+    </div>
+
+    <!-- PERSONALIZED AI IMPROVEMENT INSIGHT -->
+    <div class="ai-panel">
+      <div>
+        <span class="pill" style="background:rgba(249,115,22,0.18);color:#FDBA74;margin-bottom:10px;">CODEARENA INTELLIGENCE · EDUCATIONAL INSIGHT</span>
+        <h3 class="display" style="font-size:20px;margin-bottom:8px;">Focus next on Dynamic Programming</h3>
+        <p style="font-size:13.5px;color:#D4D4D8;margin-bottom:12px;">
+          "Across your recent eligible Coding Duels, your observed results in Graph Theory (21/25) were stronger than Dynamic Programming (8/21). Consider practising overlapping-subproblem transitions in Studio."
+        </p>
+        <div class="mono" style="font-size:11px;color:#A1A1AA;">Grounded in 46 finalized duels · Never alters ELO or active ranked matches</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="../../studio/problems/problems.html" class="btn btn-orange">Practise DP in Studio &rarr;</a>
+        <a href="../../monetization/pricing/pricing.html" class="btn btn-secondary">Compare Plans</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- L08: COMPETITIVE MATCH HISTORY -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 class="display" style="font-size:18px;">Competitive Match History (L08)</h2>
+      <span class="mono" style="font-size:11px;color:var(--neutral-500);">RANKED VS CASUAL CLEARLY SEPARATED</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Mode / Pool</th><th>Opponent</th><th>Result</th><th>Rating Delta</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Coding Duel</strong></td><td><span class="pill pill-orange">RANKED</span></td><td class="mono">@tunde_py</td><td style="color:var(--emerald-600);font-weight:700;">Victory</td><td class="mono" style="color:var(--emerald-600);font-weight:700;">+24 ELO</td><td><a href="../../studio/problems/problems.html" style="color:var(--cobalt-600);text-decoration:none;font-weight:600;">Retry in Studio</a></td></tr>
+        <tr><td><strong>GridPulse Bot</strong></td><td><span class="pill pill-cobalt">AUTOMATED</span></td><td class="mono">GridMaster v7</td><td style="color:var(--emerald-600);font-weight:700;">Victory</td><td class="mono" style="color:var(--emerald-600);font-weight:700;">+24 ELO</td><td><a href="../../studio/bot-ide/bot-ide.html" style="color:var(--ink-950);text-decoration:none;font-weight:600;">Debug Tick &rarr;</a></td></tr>
+        <tr><td><strong>Coding Duel</strong></td><td><span class="pill pill-stone">CASUAL</span></td><td class="mono">@maya_bfs</td><td style="font-weight:600;">Victory</td><td class="mono" style="color:var(--neutral-500);">Unrated</td><td><a href="../../arena/results-and-review/results-and-review.html" style="color:var(--cobalt-600);text-decoration:none;font-weight:600;">View Summary</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- L06: EARNED ACHIEVEMENTS -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 class="display" style="font-size:18px;">Earned Achievements (L06 · Free for All Players)</h2>
+      <span class="mono" style="font-size:11px;color:var(--neutral-500);">BACKEND-VERIFIED · NEVER SOLD</span>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-card">
+        <span class="pill pill-emerald" style="margin-bottom:6px;">EARNED DEC 7</span>
+        <div class="display" style="font-size:16px;font-weight:700;">Bot Engineer</div>
+        <p style="font-size:12.5px;color:var(--neutral-700);margin-top:3px;">Deploy your first validated autonomous bot to GridPulse.</p>
+      </div>
+      <div class="ach-card">
+        <span class="pill pill-orange" style="margin-bottom:6px;">EARNED NOV 22</span>
+        <div class="display" style="font-size:16px;font-weight:700;">Gold Standard</div>
+        <p style="font-size:12.5px;color:var(--neutral-700);margin-top:3px;">Reach Gold III or higher in any official competitive rating pool.</p>
+      </div>
+      <div class="ach-card">
+        <span class="pill pill-stone" style="margin-bottom:6px;">IN PROGRESS · 3 / 5</span>
+        <div class="display" style="font-size:16px;font-weight:700;">Five-Match Streak</div>
+        <p style="font-size:12.5px;color:var(--neutral-700);margin-top:3px;">Win five consecutive eligible ranked Coding Duels.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

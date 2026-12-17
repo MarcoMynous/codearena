@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Ladder — Rank Progression &amp; Seasons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--stone-200); position: sticky; top: 0; z-index: 30; }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-tile { background: var(--white); border: 1px solid var(--stone-200); border-radius: 14px; padding: 16px; }
+  .stat-tile .num { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .stat-tile .lbl { font-size: 12px; color: var(--neutral-500); margin-top: 4px; }
+
+  .tier-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 14px; }
+  .tier-box {
+    background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px;
+    padding: 10px 6px; text-align: center; font-size: 11px;
+  }
+  .tier-box.current { border-color: var(--orange-500); background: var(--orange-50); font-weight: 700; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-500); text-transform: uppercase; border-bottom: 1px solid var(--stone-200); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--stone-100); }
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Ladder Home</a>
+    <span class="mono" style="font-size:12px;color:var(--neutral-500);">L03–L05 · RANK PROGRESSION &amp; COMPETITIVE SEASONS</span>
+    <span class="pill pill-orange">CODING DUELS POOL</span>
+  </div>
+</header>
+
+<main class="container">
+  <div style="margin-bottom:20px;">
+    <div class="mono" style="font-size:11px;font-weight:700;color:var(--orange-600);">PERSONAL RATING PROGRESSION (SEPARATE PER POOL)</div>
+    <h1 class="display" style="font-size:30px;">Coding Duels — Silver I (1,240 ELO)</h1>
+    <p style="font-size:14px;color:var(--neutral-700);">Authoritative PostgreSQL rating events (K=32, scale=400). Underlying skill rating persists between 3-month seasons.</p>
+  </div>
+
+  <section class="stats-4">
+    <div class="stat-tile"><div class="num">1,240</div><div class="lbl">Current Rating (+24 last match)</div></div>
+    <div class="stat-tile"><div class="num" style="color:var(--orange-600);">1,292</div><div class="lbl">All-Time Peak Rating</div></div>
+    <div class="stat-tile"><div class="num" style="color:var(--emerald-600);">20W – 12L – 2D</div><div class="lbl">34 Eligible Ranked Matches</div></div>
+    <div class="stat-tile"><div class="num" style="color:var(--cobalt-600);">60 ELO</div><div class="lbl">Remaining to Gold III (1,300)</div></div>
+  </section>
+
+  <!-- RATING HISTORY SVG CHART -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2 class="display" style="font-size:18px;">Authoritative Rating History (Last 30 Days)</h2>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);">Latest event: Dec 7 · Coding Duel Victory · 1,216 &rarr; 1,240 (+24 ELO)</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <span class="pill pill-stone">7D</span>
+        <span class="pill pill-orange">30D</span>
+        <span class="pill pill-stone">90D</span>
+        <span class="pill pill-stone">SEASON 01</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 960 210" width="100%" style="background:var(--stone-50);border:1px solid var(--stone-200);border-radius:12px;">
+      <line x1="50" y1="35" x2="930" y2="35" stroke="#E5E5E0" stroke-dasharray="4 4"/>
+      <text x="12" y="39" font-family="JetBrains Mono" font-size="11" fill="#71717A">1300</text>
+      <line x1="50" y1="105" x2="930" y2="105" stroke="#E5E5E0" stroke-dasharray="4 4"/>
+      <text x="12" y="109" font-family="JetBrains Mono" font-size="11" fill="#71717A">1200</text>
+      <line x1="50" y1="175" x2="930" y2="175" stroke="#E5E5E0" stroke-dasharray="4 4"/>
+      <text x="12" y="179" font-family="JetBrains Mono" font-size="11" fill="#71717A">1100</text>
+      <polyline fill="none" stroke="#F97316" stroke-width="3" points="70,138 175,126 280,142 385,118 490,104 595,92 700,108 805,94 910,77"/>
+      <circle cx="70" cy="138" r="4.5" fill="#F97316"/>
+      <circle cx="385" cy="118" r="4.5" fill="#F97316"/>
+      <circle cx="595" cy="92" r="4.5" fill="#F97316"/>
+      <circle cx="805" cy="94" r="4.5" fill="#F97316"/>
+      <circle cx="910" cy="77" r="6" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="755" y="18" width="166" height="44" rx="8" fill="#111111"/>
+      <text x="767" y="36" font-family="JetBrains Mono" font-size="11" fill="#FFFFFF" font-weight="700">Dec 7 · 1,240 (+24)</text>
+      <text x="767" y="52" font-family="Inter" font-size="10.5" fill="#A1A1AA">Coding Duel Victory</text>
+    </svg>
+
+    <div class="tier-strip">
+      <div class="tier-box"><strong>Bronze</strong><div class="mono">&lt;1,000</div></div>
+      <div class="tier-box current"><strong>Silver</strong><div class="mono">1,000–1,299</div></div>
+      <div class="tier-box"><strong>Gold</strong><div class="mono">1,300–1,599</div></div>
+      <div class="tier-box"><strong>Platinum</strong><div class="mono">1,600–1,899</div></div>
+      <div class="tier-box"><strong>Diamond</strong><div class="mono">1,900–2,199</div></div>
+      <div class="tier-box"><strong>Master</strong><div class="mono">2,200–2,699</div></div>
+      <div class="tier-box"><strong>Grandmaster</strong><div class="mono">2,700–2,799</div></div>
+      <div class="tier-box"><strong>Legend</strong><div class="mono">2,800+</div></div>
+    </div>
+  </section>
+
+  <!-- SEASON MILESTONES (L04) + ARCHIVE (L05) -->
+  <section class="grid-2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 class="display" style="font-size:18px;">Season 01 — Genesis Milestones (L04)</h2>
+        <span class="pill pill-emerald">ELIGIBLE</span>
+      </div>
+      <table>
+        <tbody>
+          <tr><td>Complete 10 ranked Coding Duels</td><td class="mono" style="color:var(--emerald-600);font-weight:700;">✓ 10 / 10</td></tr>
+          <tr><td>Complete 25 automated GridPulse matches</td><td class="mono" style="color:var(--emerald-600);font-weight:700;">✓ 25 / 25</td></tr>
+          <tr><td>Reach Gold III in any competitive pool</td><td class="mono" style="color:var(--emerald-600);font-weight:700;">✓ Gold III</td></tr>
+          <tr><td>Reach 50 total Season 01 matches</td><td class="mono">34 / 50</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 class="display" style="font-size:18px;">Season Archive (L05 · Illustrative)</h2>
+        <span class="mono" style="font-size:11px;color:var(--neutral-500);">IMMUTABLE SNAPSHOTS</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Season</th><th>Best Rank</th><th>Final Rating</th><th>Matches</th><th>Pos</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Genesis</strong></td><td>Gold II</td><td class="mono">1,440</td><td class="mono">95</td><td class="mono">#1,420</td></tr>
+          <tr><td><strong>Ascension</strong></td><td>Platinum I</td><td class="mono">1,860</td><td class="mono">142</td><td class="mono">#680</td></tr>
+          <tr><td><strong>Nexus</strong></td><td>Diamond II</td><td class="mono">2,040</td><td class="mono">180</td><td class="mono">#312</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Studio — My Bots, Wizard &amp; GridPulse Docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 100px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header {
+    background: var(--white); border-bottom: 1px solid var(--stone-200);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .mode-tabs { display: inline-flex; background: var(--stone-100); border-radius: 9px; padding: 3px; gap: 3px; }
+  .mode-tab {
+    border: none; background: transparent; padding: 6px 14px; border-radius: 7px;
+    font-size: 12.5px; font-weight: 600; color: var(--neutral-700); cursor: pointer;
+  }
+  .mode-tab.active { background: var(--white); color: var(--ink-950); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-amber { background: var(--amber-50); color: var(--amber-600); border: 1px solid #FDE68A; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 22px; }
+  .bot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+  .bot-card {
+    background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .meta-line { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--stone-100); }
+  .meta-line:last-child { border-bottom: none; }
+
+  /* Wizard */
+  .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+  .step-pill { background: var(--white); border: 1px solid var(--stone-200); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; font-weight: 600; }
+  .step-pill.active { border-color: var(--orange-500); background: var(--orange-50); color: var(--orange-600); }
+  .tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0; }
+  .tpl-card { border: 1.5px solid var(--stone-200); border-radius: 12px; padding: 14px; background: var(--stone-50); cursor: pointer; }
+  .tpl-card.selected { border-color: var(--cobalt-600); background: var(--cobalt-50); }
+
+  /* Docs */
+  .docs-grid { display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: start; }
+  .docs-nav a { display: block; padding: 7px 12px; border-radius: 8px; font-size: 13px; color: var(--neutral-700); text-decoration: none; margin-bottom: 3px; }
+  .docs-nav a.active { background: var(--white); border: 1px solid var(--stone-200); font-weight: 600; color: var(--ink-950); }
+  pre { background: #141416; color: #E4E4E7; border-radius: 10px; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; overflow-x: auto; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Studio Home</a>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="showTab('bots', this)">S06 · My Bots</button>
+      <button class="mode-tab" onclick="showTab('wizard', this)">S07 · Create Bot Wizard</button>
+      <button class="mode-tab" onclick="showTab('docs', this)">S19 · GridPulse Docs</button>
+    </div>
+    <span class="pill pill-orange">PRO · 8 / 30 SAVED BOTS</span>
+  </div>
+</header>
+
+<main class="container">
+  <!-- S06: MY BOTS -->
+  <section id="panel-bots" class="panel active">
+    <div class="head-row">
+      <div>
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--cobalt-600);">S06 · BOT PROJECT LIBRARY</div>
+        <h1 class="display" style="font-size:30px;">My Bots</h1>
+        <p style="font-size:14px;color:var(--neutral-700);">Develop, version, import/export, and manage your autonomous competitors.</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary">Import Source (.py/.js/.ts)</button>
+        <button class="btn btn-orange" onclick="showTab('wizard', document.querySelectorAll('.mode-tab')[1])">+ New Bot</button>
+      </div>
+    </div>
+
+    <div class="bot-grid">
+      <div class="bot-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-cobalt">GRIDPULSE</span>
+            <span class="pill pill-emerald">● DEPLOYED v3</span>
+          </div>
+          <h3 class="display" style="font-size:19px;">Territory Hunter</h3>
+          <div class="mono" style="font-size:11.5px;color:var(--orange-600);margin-top:3px;">Draft v4 unsaved to ranked &middot; Python 3.12</div>
+          <div style="margin-top:12px;">
+            <div class="meta-line"><span style="color:var(--neutral-500);">Validation</span><strong style="color:var(--amber-600);">Draft v4 needs check</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Last Practice Sim</span><strong class="mono">Win 54–39 vs Tactical</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Player GridPulse ELO</span><strong class="mono">1,642 (Platinum II)</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="../bot-ide/bot-ide.html" class="btn btn-ink" style="flex:1;">Open IDE &rarr;</a>
+          <button class="btn btn-secondary">Export</button>
+        </div>
+      </div>
+
+      <div class="bot-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-cobalt">GRIDPULSE</span>
+            <span class="pill pill-stone">VALIDATED v2</span>
+          </div>
+          <h3 class="display" style="font-size:19px;">Orb Sprinter</h3>
+          <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-top:3px;">Matches v2 checkpoint &middot; TypeScript</div>
+          <div style="margin-top:12px;">
+            <div class="meta-line"><span style="color:var(--neutral-500);">Validation</span><strong style="color:var(--emerald-600);">Passed (v2)</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Last Practice Sim</span><strong class="mono">Win 61–28 vs Greedy</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Last Modified</span><span>Yesterday</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="../bot-ide/bot-ide.html" class="btn btn-secondary" style="flex:1;">Open IDE</a>
+          <button class="btn btn-secondary">Export</button>
+        </div>
+      </div>
+
+      <div class="bot-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-cobalt">GRIDPULSE</span>
+            <span class="pill pill-amber">DRAFT v1</span>
+          </div>
+          <h3 class="display" style="font-size:19px;">Voronoi Guard</h3>
+          <div class="mono" style="font-size:11.5px;color:var(--neutral-500);margin-top:3px;">Not yet deployed &middot; JavaScript</div>
+          <div style="margin-top:12px;">
+            <div class="meta-line"><span style="color:var(--neutral-500);">Validation</span><strong style="color:var(--neutral-500);">Not Validated</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Last Practice Sim</span><strong class="mono">Loss 32–48 vs Tactical</strong></div>
+            <div class="meta-line"><span style="color:var(--neutral-500);">Last Modified</span><span>3 days ago</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="../bot-ide/bot-ide.html" class="btn btn-secondary" style="flex:1;">Open IDE</a>
+          <button class="btn btn-secondary">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <strong class="display" style="font-size:16px;">Source Ownership &amp; Safe Downgrade Policy</strong>
+        <p style="font-size:13px;color:var(--neutral-700);">Source export is always free. Historical deployed versions stay preserved for Arena records even if a project is archived or downgraded.</p>
+      </div>
+      <span class="mono" style="font-size:12px;color:var(--neutral-500);">Free allowance: 3 bots &middot; Pro: 30 bots &middot; Creator: 100 bots</span>
+    </div>
+  </section>
+
+  <!-- S07: CREATE BOT WIZARD -->
+  <section id="panel-wizard" class="panel">
+    <div style="margin-bottom:18px;">
+      <div class="mono" style="font-size:11px;font-weight:700;color:var(--orange-600);">S07 · 4-STEP BOT CREATION WIZARD</div>
+      <h1 class="display" style="font-size:28px;">Create an Autonomous Bot</h1>
+    </div>
+    <div class="step-bar">
+      <div class="step-pill">1. Select Game (GridPulse)</div>
+      <div class="step-pill">2. Language (Python 3.12)</div>
+      <div class="step-pill active">3. Starting Template</div>
+      <div class="step-pill">4. Name &amp; Launch IDE</div>
+    </div>
+    <div class="card">
+      <h2 class="display" style="font-size:20px;margin-bottom:4px;">Choose a versioned starting template</h2>
+      <p style="font-size:13.5px;color:var(--neutral-500);">Every template compiles immediately and implements the GridPulse <code>decide(state)</code> contract.</p>
+      <div class="tpl-grid">
+        <div class="tpl-card selected">
+          <div style="display:flex;justify-content:space-between;"><strong>Beginner Starter (Recommended)</strong><span class="pill pill-cobalt">SELECTED</span></div>
+          <p style="font-size:12.5px;color:var(--neutral-700);margin-top:6px;">Clean commented template that collects nearby orbs and triggers PULSE at 3+ energy.</p>
+        </div>
+        <div class="tpl-card">
+          <strong>Greedy Collector</strong>
+          <p style="font-size:12.5px;color:var(--neutral-700);margin-top:6px;">Prioritizes Manhattan-nearest energy orbs and unclaimed neutral tiles.</p>
+        </div>
+        <div class="tpl-card">
+          <strong>Wanderer</strong>
+          <p style="font-size:12.5px;color:var(--neutral-700);margin-top:6px;">Minimal wall-avoiding exploratory agent for learning grid coordinates.</p>
+        </div>
+        <div class="tpl-card">
+          <strong>Minimal Bot Interface</strong>
+          <p style="font-size:12.5px;color:var(--neutral-700);margin-top:6px;">Bare <code>decide(state) -&gt; "WAIT"</code> skeleton for experienced competitors.</p>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--stone-100);">
+        <span class="mono" style="font-size:12px;color:var(--neutral-500);">Summary: GridPulse &middot; Python 3.12 &middot; Beginner Starter</span>
+        <a href="../bot-ide/bot-ide.html" class="btn btn-orange">Create Bot &amp; Open IDE &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- S19: GRIDPULSE GAME DOCUMENTATION -->
+  <section id="panel-docs" class="panel">
+    <div class="head-row">
+      <div>
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--emerald-600);">S19 · FREE GAME DOCUMENTATION · ENGINE v1.0</div>
+        <h1 class="display" style="font-size:30px;">GridPulse Bot Engineering Reference</h1>
+      </div>
+      <a href="../bot-ide/bot-ide.html" class="btn btn-ink">Open Starter in Bot IDE &rarr;</a>
+    </div>
+    <div class="docs-grid">
+      <div class="docs-nav">
+        <a href="#" class="active">Game Objective &amp; Arena</a>
+        <a href="#">Bot Interface Contract</a>
+        <a href="#">State JSON Schema</a>
+        <a href="#">Action &amp; Energy Rules</a>
+        <a href="#">100ms Sandbox Limits</a>
+        <a href="#">Common Errors</a>
+      </div>
+      <div class="card">
+        <h2 class="display" style="font-size:21px;margin-bottom:8px;">GridPulse Rules &amp; Decision Contract</h2>
+        <p style="font-size:13.5px;color:var(--neutral-700);margin-bottom:14px;">
+          Two autonomous bots compete on a deterministic, rotationally symmetric <strong>15 &times; 15 grid</strong> for <strong>150 ticks</strong>. Highest territory at Tick 150 wins (tie-breaker: remaining energy, max cap <strong>6</strong>).
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;font-size:12.5px;">
+          <div style="background:var(--stone-50);padding:10px;border-radius:8px;border:1px solid var(--stone-200);"><strong class="mono">MOVE_N/S/E/W</strong><div style="color:var(--neutral-500);">0 energy · 1 tile</div></div>
+          <div style="background:var(--stone-50);padding:10px;border-radius:8px;border:1px solid var(--stone-200);"><strong class="mono">DASH_N/S/E/W</strong><div style="color:var(--neutral-500);">2 energy · 2 tiles</div></div>
+          <div style="background:var(--stone-50);padding:10px;border-radius:8px;border:1px solid var(--stone-200);"><strong class="mono">PULSE</strong><div style="color:var(--neutral-500);">3 energy · 3&times;3 burst</div></div>
+          <div style="background:var(--stone-50);padding:10px;border-radius:8px;border:1px solid var(--stone-200);"><strong class="mono">WAIT</strong><div style="color:var(--neutral-500);">+1 energy (cap 6)</div></div>
+        </div>
+        <div class="mono" style="font-size:11.5px;color:var(--neutral-500);">PYTHON 3.12 STARTER CONTRACT (100ms HARD TICK TIMEOUT)</div>
+        <pre>def decide(state: dict) -&gt; str:
+    me = state["self"]            # {"x": int, "y": int, "energy": int}
+    if me["energy"] &gt;= 3:
+        return "PULSE"            # Claims 3x3 area around current tile
+    return "MOVE_E"</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

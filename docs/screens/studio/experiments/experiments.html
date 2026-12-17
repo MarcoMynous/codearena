@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeArena Studio — Batch Simulation Lab &amp; Algorithm Profiler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone-50: #F7F6F3;
+    --stone-100: #EFECE6;
+    --stone-200: #E5E5E0;
+    --white: #FFFFFF;
+    --ink-950: #111111;
+    --neutral-700: #3F3F46;
+    --neutral-500: #71717A;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-50: #FFF7ED;
+    --cobalt-600: #2563EB;
+    --cobalt-50: #EFF6FF;
+    --emerald-600: #059669;
+    --emerald-50: #ECFDF5;
+    --amber-600: #D97706;
+    --amber-50: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--stone-50); color: var(--ink-950);
+    font-family: 'Inter', -apple-system, sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; padding-bottom: 100px;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header {
+    background: var(--white); border-bottom: 1px solid var(--stone-200);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .nav-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .pill-orange { background: var(--orange-50); color: var(--orange-600); border: 1px solid #FED7AA; }
+  .pill-cobalt { background: var(--cobalt-50); color: var(--cobalt-600); border: 1px solid #BFDBFE; }
+  .pill-emerald { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid #A7F3D0; }
+  .pill-stone { background: var(--stone-100); color: var(--neutral-700); border: 1px solid var(--stone-200); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  }
+  .btn-orange { background: var(--orange-500); color: var(--white); }
+  .btn-ink { background: var(--ink-950); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink-950); border-color: var(--stone-200); }
+
+  main { padding-top: 28px; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .card { background: var(--white); border: 1px solid var(--stone-200); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neutral-500); text-transform: uppercase; border-bottom: 1px solid var(--stone-200); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--stone-100); }
+  tr:last-child td { border-bottom: none; }
+  .delta-pos { color: var(--emerald-600); font-weight: 700; }
+
+  .bar-group { margin-bottom: 14px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+  .bar-bg { height: 10px; background: var(--stone-100); border-radius: 999px; overflow: hidden; display: flex; }
+
+  .prof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 12px; }
+  .prof-tile { background: var(--stone-50); border: 1px solid var(--stone-200); border-radius: 10px; padding: 12px; }
+  .prof-tile .val { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+  .prof-tile .lbl { font-size: 11.5px; color: var(--neutral-500); }
+
+  .pro-banner {
+    background: var(--ink-950); color: var(--white); border-radius: 14px; padding: 18px 22px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-inner">
+    <a href="../home/home.html" style="font-size:13px;font-weight:600;color:var(--neutral-500);text-decoration:none;">&larr; Studio Home</a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="pill pill-orange">PRO FEATURE · BATCH SIMULATION LAB</span>
+      <span class="mono" style="font-size:12px;color:var(--neutral-500);">exp_gp_4092 &middot; COMPLETED (100/100)</span>
+    </div>
+    <a href="../bot-ide/bot-ide.html" class="btn btn-secondary">Back to Bot IDE</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="head-row">
+    <div>
+      <div class="mono" style="font-size:11px;font-weight:700;color:var(--orange-600);">S10 · PAIRED VERSION COMPARISON REPORT (ILLUSTRATIVE DATA)</div>
+      <h1 class="display" style="font-size:30px;">Territory Hunter: v3 vs v4 Strategy Comparison</h1>
+      <p style="font-size:14px;color:var(--neutral-700);">100 matched GridPulse scenarios (swapped starting sides) vs Wanderer, Greedy Collector &amp; Tactical Hunter.</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-secondary">Duplicate Config</button>
+      <a href="../bot-ide/bot-ide.html" class="btn btn-orange">Review &amp; Deploy v4 &rarr;</a>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- STATISTICAL COMPARISON TABLE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 class="display" style="font-size:18px;">Paired Performance Metrics</h2>
+        <span class="pill pill-emerald">PAIRED SEEDS · SIDE-SWAPPED</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Version 3 (Deployed)</th><th>Version 4 (Candidate)</th><th>Delta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Win Rate</strong> (Draws reported separately)</td><td class="mono">54%</td><td class="mono"><strong>71%</strong></td><td class="mono delta-pos">+17%</td></tr>
+          <tr><td><strong>Mean Controlled Territory</strong></td><td class="mono">62 tiles</td><td class="mono"><strong>79 tiles</strong></td><td class="mono delta-pos">+17</td></tr>
+          <tr><td><strong>Mean Energy Remaining</strong></td><td class="mono">2.1</td><td class="mono"><strong>3.4</strong></td><td class="mono delta-pos">+1.3</td></tr>
+          <tr><td><strong>Invalid Actions (Total)</strong></td><td class="mono">12</td><td class="mono"><strong>3</strong></td><td class="mono delta-pos">-9</td></tr>
+          <tr><td><strong>Mean Decision Latency</strong></td><td class="mono">2.8 ms</td><td class="mono"><strong>3.1 ms</strong></td><td class="mono" style="color:var(--neutral-500);">+0.3 ms</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12px;color:var(--neutral-500);margin-top:12px;">
+        Win rate = Wins / Completed eligible matches (Draws: 4 in v3, 3 in v4; Infra failures: 0). Deployment always requires explicit user confirmation.
+      </p>
+    </div>
+
+    <!-- OPPONENT BREAKDOWN -->
+    <div class="card">
+      <h2 class="display" style="font-size:18px;margin-bottom:14px;">Win Rate by Practice Opponent (v4)</h2>
+      <div class="bar-group">
+        <div class="bar-label"><strong>vs Wanderer (34 runs)</strong><span class="mono" style="color:var(--emerald-600);font-weight:700;">91% Win</span></div>
+        <div class="bar-bg"><div style="width:91%;background:var(--emerald-600);"></div><div style="width:9%;background:var(--stone-200);"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label"><strong>vs Greedy Collector (33 runs)</strong><span class="mono" style="color:var(--orange-600);font-weight:700;">73% Win</span></div>
+        <div class="bar-bg"><div style="width:73%;background:var(--orange-500);"></div><div style="width:27%;background:var(--stone-200);"></div></div>
+      </div>
+      <div class="bar-group" style="margin-bottom:0;">
+        <div class="bar-label"><strong>vs Tactical Hunter (33 runs)</strong><span class="mono" style="color:var(--cobalt-600);font-weight:700;">48% Win</span></div>
+        <div class="bar-bg"><div style="width:48%;background:var(--cobalt-600);"></div><div style="width:52%;background:var(--stone-200);"></div></div>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:var(--stone-50);border:1px solid var(--stone-200);border-radius:10px;font-size:12.5px;color:var(--neutral-700);">
+        <strong>Observation:</strong> v4 gained +24% against Greedy Collector via earlier 3&times;3 PULSE triggers in mid-game contested tiles.
+      </div>
+    </div>
+  </div>
+
+  <!-- S17: ADVANCED ALGORITHM PROFILER -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h2 class="display" style="font-size:18px;">Advanced Algorithm Profiler (S17 · v4)</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--neutral-500);">IDENTICAL 100ms RANKED TICK CAP FOR ALL TIERS</span>
+    </div>
+    <div class="prof-grid">
+      <div class="prof-tile"><div class="val">3.1 ms</div><div class="lbl">Mean Decision Latency</div></div>
+      <div class="prof-tile"><div class="val">2.6 ms</div><div class="lbl">Median (p50) Latency</div></div>
+      <div class="prof-tile"><div class="val" style="color:var(--orange-600);">8.4 ms</div><div class="lbl">95th Percentile (p95)</div></div>
+      <div class="prof-tile"><div class="val" style="color:var(--emerald-600);">19.2 ms</div><div class="lbl">Max Observed / 0 Timeouts</div></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--neutral-700);">
+      Measured bottleneck: Decision latency increases between Ticks 70–110 during contested territory scans. Well inside the 100ms per-tick sandbox cap.
+    </p>
+  </div>
+
+  <!-- S20: EXPERIMENT HISTORY -->
+  <div class="card">
+    <h2 class="display" style="font-size:18px;margin-bottom:10px;">Experiment History (S20)</h2>
+    <table>
+      <thead>
+        <tr><th>Experiment</th><th>Versions</th><th>Scenarios</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Territory Hunter Strategy Comparison</strong></td><td class="mono">v3 vs v4</td><td class="mono">100</td><td><span class="pill pill-emerald">Completed</span></td><td>Dec 7, 2026</td><td><a href="#" style="color:var(--cobalt-600);font-weight:600;text-decoration:none;">Viewing</a></td></tr>
+        <tr><td><strong>Orb Sprinter Early-Dash Sweep</strong></td><td class="mono">v1 vs v2</td><td class="mono">50</td><td><span class="pill pill-emerald">Completed</span></td><td>Dec 4, 2026</td><td><a href="#" style="color:var(--ink-950);font-weight:600;text-decoration:none;">Open Report &rarr;</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CONTEXTUAL REGIONAL PRO UPGRADE REFERENCE -->
+  <div class="pro-banner">
+    <div>
+      <strong class="display" style="font-size:16px;">Test your strategy across more scenarios with CodeArena Pro</strong>
+      <p style="font-size:13px;color:#A1A1AA;">Batch experiments, paired statistical reports, and deep latency profiling — never pay-to-win. Regional pricing: <strong style="color:#fff;">Pro ₦8,000/mo</strong> · <strong style="color:#fff;">Creator ₦25,000/mo</strong>.</p>
+    </div>
+    <a href="../../monetization/pricing/pricing.html" class="btn btn-orange">Compare Plans &rarr;</a>
+  </div>
+</main>
+</body>
+</html>

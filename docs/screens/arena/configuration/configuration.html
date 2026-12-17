@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Configure Competition — CodeArena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-50:#F7F6F3; --stone-100:#F5F5F4; --stone-200:#E5E5E0; --white:#FFFFFF;
+    --ink-950:#111111; --neutral-700:#3F3F46; --neutral-500:#71717A; --neutral-300:#D4D4D8;
+    --orange-500:#F97316; --orange-600:#EA580C; --orange-200:#FED7AA; --orange-100:#FFF7ED;
+    --cobalt-600:#2563EB; --cobalt-100:#EFF6FF; --cobalt-200:#BFDBFE; --emerald-500:#10B981; --rose-600:#E11D48;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    min-height:100vh; background:var(--stone-50);
+    background-image:linear-gradient(to right, rgba(229,229,224,0.48) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,229,224,0.48) 1px, transparent 1px);
+    background-size:40px 40px; color:var(--ink-950); font-family:'Inter', sans-serif; padding-bottom:110px;
+  }
+  .mono { font-family:'JetBrains Mono', monospace; font-variant-numeric:tabular-nums; }
+  .display { font-family:'Space Grotesk', sans-serif; }
+  .container { max-width:1200px; margin:0 auto; padding:0 28px; }
+  header { height:60px; background:rgba(247,246,243,0.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--stone-200); }
+  .top-inner { height:100%; display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink-950); font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:18px; }
+
+  .mode-switch { display:flex; gap:6px; background:var(--white); border:1px solid var(--stone-200); border-radius:9999px; padding:4px; }
+  .m-btn { padding:6px 16px; border-radius:9999px; border:none; background:transparent; font-size:13px; font-weight:600; color:var(--neutral-500); cursor:pointer; }
+  .m-btn.active { background:var(--ink-950); color:#fff; }
+
+  .pill { font-family:'JetBrains Mono', monospace; font-size:10.5px; font-weight:600; padding:3px 8px; border-radius:9999px; display:inline-flex; align-items:center; gap:5px; }
+  .pill-orange { background:var(--orange-100); color:var(--orange-600); border:1px solid var(--orange-200); }
+  .pill-cobalt { background:var(--cobalt-100); color:var(--cobalt-600); border:1px solid var(--cobalt-200); }
+  .pill-emerald { background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; }
+  .pill-rose { background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3; }
+  .pill-ink { background:var(--stone-100); color:var(--ink-950); border:1px solid var(--stone-200); }
+  .btn { height:40px; padding:0 16px; border-radius:8px; font-size:13.5px; font-weight:600; cursor:pointer; border:1px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; }
+  .btn-orange { background:var(--orange-500); color:#fff; }
+  .btn-cobalt { background:var(--cobalt-600); color:#fff; }
+  .btn-sec { background:var(--white); border-color:var(--stone-200); color:var(--ink-950); }
+
+  main { padding-top:28px; }
+  .cfg-grid { display:grid; grid-template-columns:1.45fr 0.95fr; gap:22px; align-items:start; }
+  .card { background:var(--white); border:1px solid var(--stone-200); border-radius:14px; padding:22px; margin-bottom:16px; }
+  .sec-label { font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:var(--neutral-500); text-transform:uppercase; letter-spacing:.07em; margin-bottom:12px; }
+  .opt-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .opt-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt { text-align:left; padding:14px; border-radius:10px; border:1.5px solid var(--stone-200); background:var(--white); cursor:pointer; }
+  .opt.selected { border-color:var(--orange-500); background:var(--orange-100); }
+  .opt.selected-b { border-color:var(--cobalt-600); background:var(--cobalt-100); }
+  .opt.disabled { opacity:.55; cursor:not-allowed; background:var(--stone-50); }
+
+  .summary-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--stone-100); font-size:13px; }
+  .summary-row:last-child { border:none; }
+  .notice { padding:12px 14px; border-radius:10px; background:var(--stone-50); border:1px solid var(--stone-200); font-size:12.5px; color:var(--neutral-700); margin-top:14px; line-height:1.5; }
+  .pane { display:none; }
+  .pane.active { display:grid; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container top-inner">
+    <a href="../home/home.html" class="brand">&larr; The Arena</a>
+    <div class="mode-switch">
+      <button class="m-btn active" id="tabDuels" onclick="switchMode('duels')">A02 &middot; Coding Duels</button>
+      <button class="m-btn" id="tabBattles" onclick="switchMode('battles')">A03 &middot; Bot Battles</button>
+    </div>
+    <span class="mono" style="font-size:12px;color:#71717A;">@alex_dev</span>
+  </div>
+</header>
+
+<main class="container">
+  <!-- A02: CODING DUEL CONFIG -->
+  <div class="cfg-grid pane active" id="paneDuels">
+    <div>
+      <div class="card">
+        <div class="sec-label">1. Competition Format</div>
+        <div class="opt-3">
+          <button class="opt selected"><strong style="display:block;font-size:14px;margin-bottom:3px;">Ranked</strong><span style="font-size:12px;color:#71717A;">Affects Duel ELO</span></button>
+          <button class="opt"><strong style="display:block;font-size:14px;margin-bottom:3px;">Casual</strong><span style="font-size:12px;color:#71717A;">Unranked practice</span></button>
+          <button class="opt"><strong style="display:block;font-size:14px;margin-bottom:3px;">Private</strong><span style="font-size:12px;color:#71717A;">Invite via code</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-label">2. Duel Format</div>
+        <div class="opt-2">
+          <button class="opt selected"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>Standard Duel</strong><span class="pill pill-orange">20 MIN</span></div><span style="font-size:12px;color:#3F3F46;">First fully accepted solution wins by server timestamp.</span></button>
+          <button class="opt disabled"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>Blitz Duel</strong><span class="pill pill-ink">FUTURE</span></div><span style="font-size:12px;color:#71717A;">3–5 minute rapid accuracy sprint.</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-label">3. Programming Language</div>
+        <div class="opt-3">
+          <button class="opt selected"><strong>Python 3.12</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:3px;">Default preference</div></button>
+          <button class="opt"><strong>JavaScript</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:3px;">Node 22 LTS</div></button>
+          <button class="opt"><strong>TypeScript</strong><div class="mono" style="font-size:11px;color:#71717A;margin-top:3px;">Strict TS</div></button>
+        </div>
+        <div class="notice"><strong>Ranked Selection Policy:</strong> Ranked challenges are selected automatically by adaptive difficulty to ensure fair competition. AI-generated solutions are prohibited during ranked duels.</div>
+      </div>
+    </div>
+
+    <aside class="card" style="position:sticky;top:84px;">
+      <div class="sec-label">Competition Summary</div>
+      <div class="summary-row"><span>Experience</span><strong>Coding Duel</strong></div>
+      <div class="summary-row"><span>Mode</span><strong style="color:#EA580C;">Ranked</strong></div>
+      <div class="summary-row"><span>Format</span><strong>Standard Duel (20 min)</strong></div>
+      <div class="summary-row"><span>Language</span><strong class="mono">Python 3.12</strong></div>
+      <div class="summary-row"><span>Difficulty</span><strong>Adaptive (Server)</strong></div>
+      <div class="summary-row"><span>Current Rating</span><strong class="mono">Silver II &middot; 1,240 ELO</strong></div>
+      <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+        <a href="../matchmaking/matchmaking.html" class="btn btn-orange" style="width:100%;">Find an Opponent &rarr;</a>
+        <a href="../coding-duel/coding-duel.html" class="btn btn-sec" style="width:100%;">Preview Live Workspace</a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- A03: BOT BATTLE CONFIG -->
+  <div class="cfg-grid pane" id="paneBattles">
+    <div>
+      <div class="card">
+        <div class="sec-label">1. Select Programming Game</div>
+        <div class="opt-2">
+          <button class="opt selected-b"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>GridPulse</strong><span class="pill pill-cobalt">1V1 · LIVE</span></div><span style="font-size:12px;color:#3F3F46;">15&times;15 Territory &amp; Energy Control &middot; 150 Ticks.</span></button>
+          <button class="opt disabled"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>FlagHeist</strong><span class="pill pill-ink">PHASE 2</span></div><span style="font-size:12px;color:#71717A;">Capture the Flag &middot; 1v1 &amp; 3v3.</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-label">2. Select Eligible Autonomous Bot (Version Locked)</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="opt selected-b" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>Territory Hunter</strong> <span class="pill pill-cobalt">PYTHON</span> <span class="pill pill-emerald">&#10003; VALIDATED</span>
+              <div class="mono" style="font-size:11.5px;color:#3F3F46;margin-top:4px;">Deployed v3 &middot; 11.4ms avg tick &middot; Ready for Ranked</div>
+            </div>
+            <span class="pill pill-cobalt">LOCKED v3</span>
+          </div>
+
+          <div class="opt disabled" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>Energy Collector</strong> <span class="pill pill-ink">TYPESCRIPT</span> <span class="pill pill-rose">VALIDATION REQUIRED</span>
+              <div class="mono" style="font-size:11.5px;color:#71717A;margin-top:4px;">Draft v2 &middot; Must pass sandbox build before queuing</div>
+            </div>
+            <a href="../../studio/studio.html" class="btn btn-sec" style="height:32px;font-size:12px;">Open in Studio</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card" style="position:sticky;top:84px;">
+      <div class="sec-label">Bot Battle Summary</div>
+      <div class="summary-row"><span>Game</span><strong>GridPulse (1v1)</strong></div>
+      <div class="summary-row"><span>Mode</span><strong style="color:#2563EB;">Ranked</strong></div>
+      <div class="summary-row"><span>Locked Bot</span><strong class="mono">Territory Hunter v3</strong></div>
+      <div class="summary-row"><span>Current Rating</span><strong class="mono">Gold III &middot; 1,380 ELO</strong></div>
+      <div class="notice"><strong>Immutable Version Lock:</strong> Territory Hunter v3 is locked for this competition. Editing Draft v4 in Studio will not affect this match.</div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+        <a href="../matchmaking/matchmaking.html" class="btn btn-cobalt" style="width:100%;">Find Bot Opponent &rarr;</a>
+        <a href="../bot-battle/bot-battle.html" class="btn btn-sec" style="width:100%;">Preview Live Battle Stage</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+  function switchMode(m) {
+    document.getElementById('paneDuels').classList.toggle('active', m === 'duels');
+    document.getElementById('paneBattles').classList.toggle('active', m === 'battles');
+    document.getElementById('tabDuels').classList.toggle('active', m === 'duels');
+    document.getElementById('tabBattles').classList.toggle('active', m === 'battles');
+  }
+  const mode = new URLSearchParams(window.location.search).get('mode');
+  if (mode === 'battles') switchMode('battles');
+</script>
+</body>
+</html>
