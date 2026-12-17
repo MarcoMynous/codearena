@@ -79,34 +79,22 @@ Legend: `[ ]` Pending · `[/]` In Progress · `[x]` Completed
 
 ---
 
-## Phase 2: 3v3 Team Autonomous Battles & Timed Coding Duels
+## Phase 2: Live Coding Duels, Automated Bot Ladder & FlagHeist
 
 ### 2.1 Database & Schema Extensions (`packages/db`)
-- [ ] Add `teams`, `team_members`, `duel_problems`, `duel_test_cases`, `duel_submissions`, `seasons`, and `season_standings` tables
-- [ ] Seed initial pool of Timed Coding Duel problems (Easy / Medium / Hard) with hidden test suites
+- [x] Add `coding_duels`, `duel_submissions`, `automated_ladder_entries`, and `matches.replay_json` tables to Neon PostgreSQL
+- [x] Seed curated Coding Duel problems (Easy / Medium) with visible sample + hidden Boundary/Edge/Performance test suites
 
-### 2.2 3v3 Autonomous Engine & `FlagHeist` (`packages/game-core`)
-- [ ] Extend `GridPulse` to 21×21 symmetric 3v3 team mode (3 bots per side)
-- [ ] Implement 64-byte JSON **Team Signal Protocol** (teammate-to-teammate per-tick messaging)
-- [ ] Build second official game: **`FlagHeist`** (Capture the Flag, 1v1 & 3v3) via `GamePlugin`
-- [ ] Implement Team ELO rating calculation (average team rating with individual deltas)
+### 2.2 Live Coding Duels, Presence & Automated Ladder (`packages/sandbox-runner`, `apps/web`)
+- [x] Build isolated server-side Coding Duel Judge (`judgeCodingDuelSubmission` in `node:vm` with 250ms per-test timeout & hidden test protection)
+- [x] Build low-latency Coding Duel Lobby (`A08`), Immersive Workspace (`A09`/`A10`) with live RTT ping & opponent offline detection, and Results/Review (`A13`/`A14`)
+- [x] Build Shareable GridPulse Replays (`/replays/[matchId]` — `A15`) with Tick Inspector, Action Distribution & Studio deep-link
+- [x] Build 24/7 Automated Bot Ladder (`/leaderboard/bots/gridpulse` — `L10`/`L11`) with persistent slot, version replacement & Pause/Resume
 
-### 2.3 Timed Coding Duels Runner (`packages/sandbox-runner` & `apps/server`)
-- [ ] Add `TestCaseRunner` mode in `sandbox-runner` (batch stdin/stdout test judging + runtime benchmarking)
-- [ ] Build 3-player Party Lobby & 3v3 solo/party matchmaking queue over WebSockets
-- [ ] Build Timed Coding Duel WebSocket room (10-minute timer, live opponent test-progress streaming, Fastest / Golf / Performance modes)
-- [ ] Build Competitive Seasons & Rank Tiers engine (Bronze → Grandmaster, 90-day soft resets)
-
-### 2.4 Phase 2 Frontend UI (`apps/web`)
-- [ ] Build `/arena/3v3` (Party builder, 3 bot role slots, zoom/pan 21×21 `ArenaCanvas`, team signal inspector)
-- [ ] Build `/duels` (Timed Coding Duel lobby, live opponent test progress bar, post-duel side-by-side solution diff viewer)
-- [ ] Add Game Selector (`GridPulse` / `FlagHeist`) across `/studio`, `/arena`, and `/leaderboard`
-- [ ] Add Rank Tier badges and Season selector to profiles and leaderboards
-
-### 2.5 Phase 2 Verification
-- [ ] 6-bot 3v3 `GridPulse` match runs with team signals cleanly within tick timeouts
-- [ ] `FlagHeist` playable end-to-end in `/studio` and `/arena`
-- [ ] Live 10-minute Timed Coding Duel completes with accurate test judging and ELO updates
+### 2.3 Second Official Game — `FlagHeist` (`packages/game-core`, `apps/web`)
+- [x] Build deterministic 15×15 **`FlagHeist`** (Capture the Flag with `DASH` & `TAG` mechanics) + Vitest determinism test
+- [x] Build `FlagHeistCanvas` 2D renderer, `/arena/flagheist` playable stage, `/studio/docs/flagheist`, and independent `bot:flagheist:live` leaderboard pool
+- [ ] Extend `GridPulse` & `FlagHeist` to 21×21 3v3 team mode with 64-byte Team Signal Protocol (Phase 2.5 expansion)
 
 ---
 

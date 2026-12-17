@@ -44,6 +44,7 @@ const POOL_MAP = {
   duel: "coding_duel:standard",
   live: "bot:gridpulse:live",
   auto: "bot:gridpulse:automated",
+  flagheist: "bot:flagheist:live",
 } as const;
 
 export function LadderHomeClient({
@@ -52,7 +53,7 @@ export function LadderHomeClient({
   standings,
 }: LadderHomeClientProps) {
   const [botPoolMode, setBotPoolMode] = useState<"live" | "auto">("live");
-  const [activeBoard, setActiveBoard] = useState<"duel" | "live" | "auto">("live");
+  const [activeBoard, setActiveBoard] = useState<"duel" | "live" | "auto" | "flagheist">("live");
   const [scope, setScope] = useState("Global");
 
   const findPool = (id: string): PoolRating =>
@@ -316,6 +317,7 @@ export function LadderHomeClient({
             {(
               [
                 ["live", "GridPulse Live"],
+                ["flagheist", "FlagHeist Live"],
                 ["duel", "Coding Duels"],
                 ["auto", "GridPulse Automated"],
               ] as const

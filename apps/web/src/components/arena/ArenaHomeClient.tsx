@@ -35,7 +35,6 @@ interface ArenaHomeClientProps {
 }
 
 const UPCOMING_GAMES = [
-  { name: "FlagHeist", cat: "Capture the Flag · 1v1 & 3v3", status: "COMING SOON" },
   { name: "Swarm Defense", cat: "Cooperative Algorithmic Defense", status: "CONCEPT" },
   { name: "Maze Runner", cat: "Pathfinding Speed Competition", status: "CONCEPT" },
 ];
@@ -338,7 +337,10 @@ export function ArenaHomeClient({
           Explore Programming Games
         </h2>
         <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="rounded-2xl border-[1.5px] border-[#F97316] bg-white p-5">
+          <Link
+            href="/arena/battles"
+            className="rounded-2xl border-[1.5px] border-[#F97316] bg-white p-5 transition-colors hover:bg-[#FFF7ED]/50"
+          >
             <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#059669]">
               Flagship · Live
             </span>
@@ -348,7 +350,21 @@ export function ArenaHomeClient({
             <p className="mt-1 text-[12.5px] text-[#52525B]">
               15×15 Territory &amp; Energy Control. Python, JS &amp; TS.
             </p>
-          </div>
+          </Link>
+          <Link
+            href="/arena/flagheist"
+            className="rounded-2xl border-[1.5px] border-[#2563EB] bg-white p-5 transition-colors hover:bg-[#EFF6FF]/50"
+          >
+            <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#059669]">
+              New · Live
+            </span>
+            <h3 className="mt-2.5 font-display text-[18px] font-bold">
+              FlagHeist
+            </h3>
+            <p className="mt-1 text-[12.5px] text-[#52525B]">
+              15×15 Capture the Flag with DASH &amp; TAG mechanics.
+            </p>
+          </Link>
           {UPCOMING_GAMES.map((g) => (
             <div
               key={g.name}
