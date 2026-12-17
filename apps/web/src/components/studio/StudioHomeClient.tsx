@@ -117,6 +117,16 @@ export function StudioHomeClient({ user, bots }: StudioHomeClientProps) {
                 </span>
               </button>
               <Link
+                href="/courses"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"
+              >
+                Interactive Courses &amp; Tracks
+                <span className="block text-[11.5px] font-normal text-[#71717A]">
+                  Guided bot missions &amp; verifiable certificates
+                </span>
+              </Link>
+              <Link
                 href="/studio/docs/gridpulse"
                 onClick={() => setMenuOpen(false)}
                 className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"

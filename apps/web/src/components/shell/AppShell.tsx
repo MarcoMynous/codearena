@@ -68,6 +68,7 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
   const quickLinks = [
     { label: "Dashboard Overview", href: "/dashboard", group: "Overview" },
     { label: "The Studio — Problems & Bot IDE", href: "/studio", group: "Studio" },
+    { label: "Interactive Courses & Skill Tracks", href: "/courses", group: "Learn" },
     { label: "Problem Library — Algorithmic Practice", href: "/studio/problems", group: "Studio" },
     { label: "GridPulse API Documentation", href: "/studio/docs/gridpulse", group: "Docs" },
     { label: "FlagHeist API Documentation", href: "/studio/docs/flagheist", group: "Docs" },
