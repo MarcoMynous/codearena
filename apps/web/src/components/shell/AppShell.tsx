@@ -75,6 +75,7 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
     { label: "Bot Battle Arena & Stage (A03 / A11)", href: "/arena/battles", group: "Arena" },
     { label: "Competition Rules & Fair Play (A16)", href: "/arena/rules", group: "Arena" },
     { label: "The Ladder — Live Rankings", href: "/leaderboard", group: "Ladder" },
+    { label: "24/7 Automated Bot Ladder (L10/L11)", href: "/leaderboard/bots/gridpulse", group: "Ladder" },
     { label: "Rank Hierarchy & Progression (L03)", href: "/leaderboard/progression", group: "Ladder" },
     { label: `Public Profile (@${user.handle})`, href: `/u/${user.handle}`, group: "Profile" },
     { label: "Pricing & Regional Plans", href: "/pricing", group: "Billing" },

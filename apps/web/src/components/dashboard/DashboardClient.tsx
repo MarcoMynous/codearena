@@ -367,8 +367,14 @@ export function DashboardClient({
                         {m.eloDelta >= 0 ? `+${m.eloDelta}` : m.eloDelta} ELO
                       </span>
                     ) : (
-                      <span className="text-[#71717A]">Casual</span>
+                      <span className="text-[#71717A] capitalize">{m.mode}</span>
                     )}
+                    <Link
+                      href={`/replays/${m.id}`}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      Replay
+                    </Link>
                   </div>
                 </div>
               ))}

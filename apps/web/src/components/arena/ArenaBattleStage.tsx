@@ -453,6 +453,7 @@ export function ArenaBattleStage({
                   <th className="px-3.5 py-2.5">Score</th>
                   <th className="px-3.5 py-2.5">Mode</th>
                   <th className="px-3.5 py-2.5">ELO</th>
+                  <th className="px-3.5 py-2.5 text-right">Replay</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE6]">
@@ -502,6 +503,14 @@ export function ArenaBattleStage({
                       ) : (
                         <span className="text-[#71717A]">Unranked</span>
                       )}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right">
+                      <Link
+                        href={`/replays/${m.id}`}
+                        className="font-mono text-[11.5px] font-semibold text-[#2563EB] hover:underline"
+                      >
+                        Watch &rarr;
+                      </Link>
                     </td>
                   </tr>
                 ))}

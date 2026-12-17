@@ -129,6 +129,12 @@ export function LadderHomeClient({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href="/leaderboard/bots/gridpulse"
+            className="inline-flex h-10 items-center rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 text-[12.5px] font-semibold text-[#2563EB] hover:bg-[#DBEAFE]"
+          >
+            24/7 Automated Ladder
+          </Link>
+          <Link
             href="/leaderboard/progression"
             className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-3.5 text-[12.5px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
           >

@@ -156,6 +156,7 @@ export async function POST(req: Request) {
     gameSlug: bot.gameSlug,
     seed,
     userId: session.user.id,
+    botId: bot.id,
     botName: bot.name,
     opponentLabel: `${opponent.name} (${opponentRating})`,
     winner: result.winner,
@@ -164,6 +165,10 @@ export async function POST(req: Request) {
     eloBefore,
     eloAfter,
     eloDelta,
+    replayJson: JSON.stringify({
+      walls: result.walls,
+      frames: result.frames,
+    }),
   });
 
   const newTier = getRankTier(eloAfter, matchesPlayed);

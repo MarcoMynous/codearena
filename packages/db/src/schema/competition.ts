@@ -47,13 +47,14 @@ export const playerRatings = pgTable(
 
 export const matches = pgTable("matches", {
   id: text("id").primaryKey(),
-  mode: text("mode").notNull().default("ranked"), // ranked | casual
+  mode: text("mode").notNull().default("ranked"), // ranked | casual | automated
   poolId: text("pool_id").notNull(),
   gameSlug: text("game_slug").notNull().default("gridpulse"),
   seed: integer("seed").notNull(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
+  botId: text("bot_id"),
   botName: text("bot_name").notNull(),
   opponentLabel: text("opponent_label").notNull(),
   winner: text("winner").notNull(), // A | B | DRAW
@@ -62,5 +63,35 @@ export const matches = pgTable("matches", {
   eloBefore: integer("elo_before").notNull(),
   eloAfter: integer("elo_after").notNull(),
   eloDelta: integer("elo_delta").notNull(),
+  replayJson: text("replay_json"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const automatedLadderEntries = pgTable(
+  "automated_ladder_entries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    gameSlug: text("game_slug").notNull().default("gridpulse"),
+    botId: text("bot_id")
+      .notNull()
+      .references(() => botProjects.id, { onDelete: "cascade" }),
+    botName: text("bot_name").notNull(),
+    language: text("language").notNull().default("javascript"),
+    versionNumber: integer("version_number").notNull().default(1),
+    /** Immutable code snapshot locked for automated ladder battles */
+    lockedCode: text("locked_code").notNull(),
+    status: text("status").notNull().default("ACTIVE"), // ACTIVE | PAUSED
+    lastMatchAt: timestamp("last_match_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("automated_entries_user_game_idx").on(
+      table.userId,
+      table.gameSlug,
+    ),
+  ],
+);
