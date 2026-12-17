@@ -34,10 +34,11 @@ Legend: `[ ]` Pending · `[/]` In Progress · `[x]` Completed
 - [x] Scaffold workspace apps & packages: `apps/web`, `apps/server`, `packages/db`, `packages/auth`, `packages/game-core`, `packages/sandbox-runner`, `packages/ui`, `packages/billing`, `packages/entitlements`
 
 ### 1.2 Database & Passwordless Auth (`packages/db`, `packages/auth`)
-- [ ] Define Drizzle ORM schema (`users`, `sessions`, `verifications`, `organizations`, `members`, `subscriptions`, `games`, `bots`, `matches`, `match_participants`)
-- [ ] Run initial Drizzle migration & build seed script (official `GridPulse` game + demo ladder bots)
-- [ ] Configure **Better Auth** with Drizzle adapter, **Magic Link** plugin (passwordless), and **Organization** plugin
-- [ ] Configure **Nodemailer** transport (`SMTP_*` env vars + Mailpit local default) with dark-themed Magic Link HTML email template
+- [x] Define Drizzle ORM schema (`user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`, `bot_projects`, `player_ratings`)
+- [x] Push Drizzle schema to Neon PostgreSQL (`pnpm --filter @codearena/db db:push`)
+- [x] Configure **Better Auth** with Drizzle adapter, **Magic Link** plugin (passwordless), and **Organization** plugin
+- [x] Configure **Nodemailer** transport (`SMTP_*` env vars) with Option C HTML Magic Link email template
+- [x] Build `/sign-in`, `/sign-in/sent`, 3-step `/onboarding` wizard, and authenticated `/dashboard` starter
 
 ### 1.3 Game Engine (`packages/game-core`)
 - [ ] Define pluggable `GamePlugin<TState, TAction, TFrame>` interface

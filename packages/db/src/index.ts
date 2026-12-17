@@ -1,5 +1,22 @@
-/**
- * Drizzle ORM schema entry point (PostgreSQL 16).
- * Tables for Better Auth, bots, matches, rating pools, and billing will be expanded in Phase 1.2.
- */
-export const DB_SCHEMA_VERSION = "0.1.0";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "./schema";
+
+const globalForDb = globalThis as unknown as {
+  codearenaPool?: Pool;
+};
+
+const pool =
+  globalForDb.codearenaPool ??
+  new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 10,
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.codearenaPool = pool;
+}
+
+export const db = drizzle(pool, { schema });
+export * from "./schema";
+export { eq, and, or, desc, asc, sql } from "drizzle-orm";

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, ArrowRight, CheckCircle2 } from "lucide-react";
+import { X, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { authClient } from "@codearena/auth/client";
 import { BrandLogo } from "./BrandLogo";
 
 interface MagicLinkModalProps {
@@ -11,14 +12,35 @@ interface MagicLinkModalProps {
 
 export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
   const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const target = email.trim() || "alex@codearena.dev";
-    setSentTo(target);
+    const target = email.trim();
+    if (!target) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await authClient.signIn.magicLink({
+        email: target,
+        callbackURL: "/onboarding",
+      });
+      if (res.error) {
+        setError(res.error.message || "Could not send magic link.");
+      } else {
+        setSentTo(target);
+      }
+    } catch {
+      setError("Network error while sending magic link. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -29,6 +51,7 @@ export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setSentTo(null);
+          setError(null);
           onClose();
         }
       }}
@@ -39,6 +62,7 @@ export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
           type="button"
           onClick={() => {
             setSentTo(null);
+            setError(null);
             onClose();
           }}
           aria-label="Close modal"
@@ -65,11 +89,11 @@ export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
           <div className="mt-5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-left text-[13px] text-[#065F46]">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-4 w-4 text-[#059669]" />
-              Magic Link Preview Sent
+              Magic Link Sent
             </div>
             <p className="mt-1">
-              In Phase 1.2, Better Auth + Nodemailer will deliver a single-use
-              sign-in link to <strong className="font-mono">{sentTo}</strong>.
+              Check your inbox at <strong className="font-mono">{sentTo}</strong>{" "}
+              and click the single-use sign-in link to enter CodeArena.
             </p>
           </div>
         ) : (
@@ -79,15 +103,30 @@ export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@codearena.dev"
+              placeholder="you@domain.com"
               className="h-11 w-full rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] px-3.5 text-[14px] text-[#111111] outline-none focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20"
             />
+            {error && (
+              <p className="text-left text-[12.5px] font-medium text-[#E11D48]">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#111111] text-[14px] font-semibold text-white transition-colors hover:bg-[#27272A]"
+              disabled={loading}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#111111] text-[14px] font-semibold text-white transition-colors hover:bg-[#27272A] disabled:opacity-60"
             >
-              Send Magic Link
-              <ArrowRight className="h-4 w-4" />
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Sending Magic Link...
+                </>
+              ) : (
+                <>
+                  Send Magic Link
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </form>
         )}

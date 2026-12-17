@@ -10,10 +10,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codearena/auth": "workspace:*",
     "@codearena/billing": "workspace:*",
+    "@codearena/db": "workspace:*",
     "@codearena/entitlements": "workspace:*",
     "@codearena/game-core": "workspace:*",
     "@codearena/ui": "workspace:*",
+    "better-auth": "^1.5.5",
     "lucide-react": "^0.487.0",
     "motion": "^12.6.3",
     "next": "^15.2.4",

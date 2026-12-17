@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     "@codearena/billing",
     "@codearena/entitlements",
     "@codearena/game-core",
+    "@codearena/auth",
+    "@codearena/db",
   ],
 };
 
