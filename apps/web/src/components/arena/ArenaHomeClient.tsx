@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Bot,
@@ -45,9 +46,37 @@ export function ArenaHomeClient({
   recentMatches,
   botLiveRating,
 }: ArenaHomeClientProps) {
+  const router = useRouter();
   const [roomCode, setRoomCode] = useState("");
+  const [joiningRoom, setJoiningRoom] = useState(false);
   const [roomNotice, setRoomNotice] = useState<string | null>(null);
   const botCount = bots.length;
+
+  async function handleJoinRoom() {
+    if (!roomCode.trim()) {
+      setRoomNotice("Enter a room code (e.g. ARENA-7K2M) to join.");
+      return;
+    }
+    setJoiningRoom(true);
+    setRoomNotice(null);
+    try {
+      const res = await fetch("/api/duels/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: roomCode.trim() }),
+      });
+      const data = (await res.json()) as { duelId?: string; error?: string };
+      if (!res.ok || !data.duelId) {
+        setRoomNotice(data.error ?? "Could not join room.");
+        return;
+      }
+      router.push(`/arena/match/${data.duelId}`);
+    } catch {
+      setRoomNotice("Network error while joining room.");
+    } finally {
+      setJoiningRoom(false);
+    }
+  }
 
   return (
     <AppShell sectionLabel="Arena" user={user}>
@@ -288,16 +317,11 @@ export function ArenaHomeClient({
             />
             <button
               type="button"
-              onClick={() =>
-                setRoomNotice(
-                  roomCode
-                    ? `Private WebSocket rooms (${roomCode}) activate in Phase 1.5.`
-                    : "Enter a room code to join.",
-                )
-              }
-              className="h-9 rounded-lg bg-[#111111] px-4 text-[12.5px] font-semibold text-white hover:bg-[#27272A]"
+              disabled={joiningRoom}
+              onClick={handleJoinRoom}
+              className="h-9 rounded-lg bg-[#111111] px-4 text-[12.5px] font-semibold text-white hover:bg-[#27272A] disabled:opacity-60"
             >
-              Join Room
+              {joiningRoom ? "Joining…" : "Join Room"}
             </button>
           </div>
         </div>

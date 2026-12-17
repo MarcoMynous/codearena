@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Code2,
+  Loader2,
   Lock,
   ShieldAlert,
   ShieldCheck,
@@ -66,10 +68,34 @@ export function CodingDuelConfigClient({
   user,
   duelRating,
 }: CodingDuelConfigClientProps) {
+  const router = useRouter();
   const [format, setFormat] = useState<"ranked" | "casual" | "private">("ranked");
-  const [language, setLanguage] = useState<string>(user.primaryLanguage || "python");
+  const [language, setLanguage] = useState<string>(user.primaryLanguage || "javascript");
   const [fairPlayAccepted, setFairPlayAccepted] = useState(true);
+  const [launching, setLaunching] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  async function handleStartDuel() {
+    setLaunching(true);
+    setStatusNotice(null);
+    try {
+      const res = await fetch("/api/duels", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: format, language }),
+      });
+      const data = (await res.json()) as { duelId?: string; error?: string };
+      if (!res.ok || !data.duelId) {
+        setStatusNotice(data.error ?? "Could not create duel room.");
+        return;
+      }
+      router.push(`/arena/match/${data.duelId}`);
+    } catch {
+      setStatusNotice("Network error while creating duel.");
+    } finally {
+      setLaunching(false);
+    }
+  }
 
   return (
     <AppShell sectionLabel="Arena / Coding Duels" user={user}>
@@ -286,17 +312,22 @@ export function CodingDuelConfigClient({
 
             <button
               type="button"
-              disabled={!fairPlayAccepted}
-              onClick={() =>
-                setStatusNotice(
-                  "Live WebSocket PvP Coding Duel matchmaking activates in Phase 2. Practice real algorithmic problems in Studio right now!",
-                )
-              }
+              disabled={!fairPlayAccepted || launching}
+              onClick={handleStartDuel}
               className="mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F97316] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#EA580C] disabled:opacity-50"
             >
-              <Swords className="h-4 w-4" />
-              Find an Opponent
-              <ArrowRight className="h-4 w-4" />
+              {launching ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Creating Duel…
+                </>
+              ) : (
+                <>
+                  <Swords className="h-4 w-4" />
+                  {format === "private" ? "Create Private Room" : "Find an Opponent"}
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
 
             <Link
