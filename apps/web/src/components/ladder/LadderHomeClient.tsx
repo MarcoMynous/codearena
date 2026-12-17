@@ -127,13 +127,27 @@ export function LadderHomeClient({
             ratings — never pay-to-win.
           </p>
         </div>
-        <Link
-          href="/arena"
-          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#111111] px-4 text-[13px] font-semibold text-white hover:bg-[#27272A]"
-        >
-          <Trophy className="h-4 w-4 text-[#F97316]" />
-          Play Ranked Match
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/leaderboard/progression"
+            className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-3.5 text-[12.5px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+          >
+            Rank Hierarchy
+          </Link>
+          <Link
+            href={`/u/${user.handle}`}
+            className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-3.5 text-[12.5px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+          >
+            Public Profile
+          </Link>
+          <Link
+            href="/arena/battles"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#111111] px-4 text-[13px] font-semibold text-white hover:bg-[#27272A]"
+          >
+            <Trophy className="h-4 w-4 text-[#F97316]" />
+            Play Ranked Match
+          </Link>
+        </div>
       </section>
 
       {/* Season 01 — Genesis Banner */}

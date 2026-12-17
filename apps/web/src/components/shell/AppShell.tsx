@@ -66,10 +66,18 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
   };
 
   const quickLinks = [
-    { label: "Dashboard Overview", href: "/dashboard", group: "Navigation" },
-    { label: "The Studio — Problems & Bot IDE", href: "/studio", group: "Navigation" },
-    { label: "The Arena — Coding Duels & Bot Battles", href: "/arena", group: "Navigation" },
-    { label: "The Ladder — Global & Country Rankings", href: "/leaderboard", group: "Navigation" },
+    { label: "Dashboard Overview", href: "/dashboard", group: "Overview" },
+    { label: "The Studio — Problems & Bot IDE", href: "/studio", group: "Studio" },
+    { label: "Problem Library — Algorithmic Practice", href: "/studio/problems", group: "Studio" },
+    { label: "GridPulse API Documentation", href: "/studio/docs/gridpulse", group: "Docs" },
+    { label: "The Arena — Competition Lobby", href: "/arena", group: "Arena" },
+    { label: "Coding Duel Configuration (A02)", href: "/arena/duels", group: "Arena" },
+    { label: "Bot Battle Arena & Stage (A03 / A11)", href: "/arena/battles", group: "Arena" },
+    { label: "Competition Rules & Fair Play (A16)", href: "/arena/rules", group: "Arena" },
+    { label: "The Ladder — Live Rankings", href: "/leaderboard", group: "Ladder" },
+    { label: "Rank Hierarchy & Progression (L03)", href: "/leaderboard/progression", group: "Ladder" },
+    { label: `Public Profile (@${user.handle})`, href: `/u/${user.handle}`, group: "Profile" },
+    { label: "Pricing & Regional Plans", href: "/pricing", group: "Billing" },
   ].filter((item) =>
     item.label.toLowerCase().includes(cmdQuery.trim().toLowerCase()),
   );
@@ -152,9 +160,12 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
               )}
             </div>
 
-            <span className="rounded-full border border-[#E5E5E0] bg-white px-3 py-1 font-mono text-[12px] font-semibold text-[#111111]">
+            <Link
+              href={`/u/${user.handle}`}
+              className="rounded-full border border-[#E5E5E0] bg-white px-3 py-1 font-mono text-[12px] font-semibold text-[#111111] transition-colors hover:border-[#F97316]"
+            >
               @{user.handle}
-            </span>
+            </Link>
 
             <button
               type="button"
@@ -326,7 +337,7 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
                 Cancel
               </button>
               <Link
-                href={`/arena?mode=${qpMode}&format=${qpFormat}`}
+                href={qpMode === "duel" ? `/arena/duels?format=${qpFormat}` : `/arena/battles?format=${qpFormat}`}
                 onClick={() => setQuickPlayOpen(false)}
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F97316] px-5 text-[13px] font-semibold text-white hover:bg-[#EA580C]"
               >

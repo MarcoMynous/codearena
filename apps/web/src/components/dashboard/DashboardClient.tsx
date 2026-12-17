@@ -75,7 +75,9 @@ export function DashboardClient({
             Season 01 / Overview
           </div>
           <h1 className="mt-1 font-display text-[32px] font-bold tracking-tight text-[#111111] sm:text-[38px]">
-            Welcome to CodeArena, @{user.handle}.
+            {stats.matchesPlayed > 0
+              ? `Welcome back, @${user.handle}.`
+              : `Welcome to CodeArena, @${user.handle}.`}
           </h1>
           <p className="mt-1 max-w-[640px] text-[15px] text-[#3F3F46]">
             Your competitive programming headquarters. Practice in Studio,
@@ -173,14 +175,14 @@ export function DashboardClient({
 
           <div className="mt-5 flex flex-wrap gap-2.5">
             <Link
-              href="/arena?mode=duel"
+              href="/arena/duels"
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F97316] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
             >
-              Find First Duel
+              Find a Duel
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/studio"
+              href="/studio/problems"
               className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
             >
               Practice
@@ -252,14 +254,14 @@ export function DashboardClient({
 
           <div className="mt-5 flex flex-wrap gap-2.5">
             <Link
-              href="/arena?mode=bot"
+              href="/arena/battles"
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#111111] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#27272A]"
             >
               Enter Battle
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/studio"
+              href={starterBot ? `/studio/gridpulse/${starterBot.id}` : "/studio"}
               className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
             >
               My Bots
@@ -426,7 +428,7 @@ export function DashboardClient({
             )}
 
             <Link
-              href="/studio"
+              href="/studio/problems/shortest-path-grid"
               className="block rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-4 transition-colors hover:border-[#F97316]/60 hover:bg-white"
             >
               <div className="flex items-center justify-between">

@@ -30,10 +30,10 @@ interface StudioHomeClientProps {
 }
 
 const RECOMMENDED_PROBLEMS = [
-  { title: "Array Pair Sum", topic: "Arrays & Hashing", difficulty: "Easy", badge: "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]" },
-  { title: "Shortest Path in a Grid", topic: "Graph Theory", difficulty: "Medium", badge: "bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]" },
-  { title: "Minimum Network Cost", topic: "Graph Algorithms", difficulty: "Medium", badge: "bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]" },
-  { title: "Optimal Resource Allocation", topic: "Dynamic Programming", difficulty: "Hard", badge: "bg-[#EFECE6] text-[#111111] border-[#E5E5E0]" },
+  { slug: "two-sum-indices", title: "Two Sum Indices", topic: "Hash Maps", difficulty: "Easy", badge: "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]" },
+  { slug: "valid-bracket-sequence", title: "Valid Bracket Sequence", topic: "Stacks", difficulty: "Easy", badge: "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]" },
+  { slug: "shortest-path-grid", title: "Shortest Path in a Grid", topic: "Graph Theory (BFS)", difficulty: "Medium", badge: "bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]" },
+  { slug: "max-energy-window", title: "Max Energy Subarray", topic: "Sliding Window", difficulty: "Medium", badge: "bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]" },
 ];
 
 export function StudioHomeClient({ user, bots }: StudioHomeClientProps) {
@@ -93,8 +93,8 @@ export function StudioHomeClient({ user, bots }: StudioHomeClientProps) {
           </button>
           {menuOpen && (
             <div className="absolute right-0 top-12 z-30 w-64 rounded-xl border border-[#E5E5E0] bg-white p-1.5 shadow-xl">
-              <a
-                href="#recommended-problems"
+              <Link
+                href="/studio/problems"
                 onClick={() => setMenuOpen(false)}
                 className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"
               >
@@ -102,17 +102,30 @@ export function StudioHomeClient({ user, bots }: StudioHomeClientProps) {
                 <span className="block text-[11.5px] font-normal text-[#71717A]">
                   Curated algorithmic practice library
                 </span>
-              </a>
-              <a
-                href="#my-bots"
-                onClick={() => setMenuOpen(false)}
-                className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void handleCreateBot();
+                }}
+                className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"
               >
                 Create an Autonomous Bot
                 <span className="block text-[11.5px] font-normal text-[#71717A]">
-                  GridPulse Python / JS / TS starter
+                  GridPulse JavaScript starter in Monaco
                 </span>
-              </a>
+              </button>
+              <Link
+                href="/studio/docs/gridpulse"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F7F6F3]"
+              >
+                GridPulse API Documentation
+                <span className="block text-[11.5px] font-normal text-[#71717A]">
+                  State schema, actions &amp; 100ms rules
+                </span>
+              </Link>
             </div>
           )}
         </div>
@@ -153,14 +166,14 @@ def shortest_path(grid, start, goal):
             </div>
           </div>
           <div className="mt-5 flex gap-2.5">
-            <a
-              href="#recommended-problems"
+            <Link
+              href="/studio/problems"
               className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F97316] text-[13.5px] font-semibold text-white hover:bg-[#EA580C]"
             >
               Explore Problems <ArrowRight className="h-4 w-4" />
-            </a>
+            </Link>
             <Link
-              href="/arena?mode=duel"
+              href="/arena/duels"
               className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13.5px] font-semibold hover:bg-[#FAF9F6]"
             >
               Enter Duel
@@ -228,7 +241,7 @@ def shortest_path(grid, start, goal):
               My Bots ({bots.length}) <ArrowRight className="h-4 w-4" />
             </a>
             <Link
-              href="/arena?mode=bot"
+              href="/arena/battles"
               className="inline-flex h-10 items-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13.5px] font-semibold hover:bg-[#FAF9F6]"
             >
               Bot Arena
@@ -323,9 +336,14 @@ def shortest_path(grid, start, goal):
               </thead>
               <tbody className="divide-y divide-[#EFECE6]">
                 {RECOMMENDED_PROBLEMS.map((p) => (
-                  <tr key={p.title}>
+                  <tr key={p.slug} className="hover:bg-[#FAF9F6]">
                     <td className="py-3 pr-3 font-semibold text-[#111111]">
-                      {p.title}
+                      <Link
+                        href={`/studio/problems/${p.slug}`}
+                        className="hover:text-[#F97316] hover:underline"
+                      >
+                        {p.title}
+                      </Link>
                     </td>
                     <td className="py-3 pr-3 text-[#52525B]">{p.topic}</td>
                     <td className="py-3">

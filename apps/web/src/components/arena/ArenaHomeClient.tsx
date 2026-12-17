@@ -89,18 +89,18 @@ export function ArenaHomeClient({
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <a
-            href="#battle-stage"
+          <Link
+            href="/arena/battles"
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F97316] px-5 text-[13.5px] font-semibold text-white hover:bg-[#EA580C]"
           >
-            Launch Bot Battle
+            Quick Match
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </Link>
           <Link
-            href="/leaderboard"
+            href="/arena/rules"
             className="inline-flex h-10 items-center rounded-xl border border-white/20 px-4 text-[13.5px] font-semibold text-white hover:bg-white/10"
           >
-            View Ladder
+            How It Works
           </Link>
         </div>
       </section>
@@ -132,19 +132,34 @@ export function ArenaHomeClient({
               Solve the same unseen algorithmic problem head-to-head. First
               fully accepted submission wins with live opponent test progress.
             </p>
-            <div className="mt-4 rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-3.5 font-mono text-[12px] text-[#3F3F46]">
-              Your Rank: <strong className="text-[#111111]">Unranked (0/5 placements)</strong>
-              <br />
-              Ranked AI Policy: <strong className="text-[#E11D48]">Strictly Prohibited</strong>
+            <div className="mt-4 overflow-hidden rounded-xl border border-[#E5E5E0] bg-[#141416] font-mono text-[11.5px] text-[#E4E4E7]">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#1C1C1F] px-3 py-1.5 text-[10.5px] text-[#A1A1AA]">
+                <span>duel_solution.py</span>
+                <span className="text-[#10B981]">● First Accepted Wins</span>
+              </div>
+              <pre className="p-3 leading-relaxed">
+                <code>{`def solve(n, edges):
+  # Live test progress: 12/12
+  return shortest_path(n, edges)`}</code>
+              </pre>
+            </div>
+            <div className="mt-3 rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-3 font-mono text-[11.5px] text-[#3F3F46]">
+              Ranked AI Policy: <strong className="text-[#E11D48]">Strictly Prohibited</strong> &middot; Live Opponent Progress
             </div>
           </div>
-          <div className="mt-5 flex gap-2.5">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <Link
-              href="/studio"
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F97316] text-[13.5px] font-semibold text-white hover:bg-[#EA580C]"
+              href="/arena/duels"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F97316] px-4 text-[13.5px] font-semibold text-white hover:bg-[#EA580C]"
             >
-              Practice Before Matchmaking
+              Enter Coding Arena
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/arena/rules"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+            >
+              How Duels Work
             </Link>
           </div>
         </div>
@@ -167,19 +182,54 @@ export function ArenaHomeClient({
               Deploy an immutable validated bot version into live 1v1 GridPulse
               arenas or register it for the 24/7 automated ladder.
             </p>
-            <div className="mt-4 rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-3.5 font-mono text-[12px] text-[#3F3F46]">
-              Eligible Bots: <strong className="text-[#111111]">{botCount} draft ready to validate</strong>
-              <br />
-              Sandbox Cap: <strong className="text-[#059669]">100ms / tick (identical all tiers)</strong>
+            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-3">
+              <div className="grid grid-cols-7 gap-1">
+                {Array.from({ length: 28 }).map((_, i) => {
+                  const isA = [0, 1, 2, 7, 8, 14].includes(i);
+                  const isB = [12, 13, 19, 20, 26, 27].includes(i);
+                  const isOrb = i === 10 || i === 17;
+                  return (
+                    <div
+                      key={i}
+                      className={`flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border ${
+                        isA
+                          ? "border-[#F97316]/50 bg-[#F97316]/25"
+                          : isB
+                            ? "border-[#2563EB]/50 bg-[#2563EB]/20"
+                            : "border-[#E5E5E0] bg-white"
+                      }`}
+                    >
+                      {isOrb && <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="text-right font-mono text-[11.5px]">
+                <div className="font-bold text-[#111111]">
+                  {botLiveRating.tier === "Unranked"
+                    ? `Unranked (${botLiveRating.matchesPlayed}/5)`
+                    : `${botLiveRating.rating} ELO · ${botLiveRating.tier}`}
+                </div>
+                <div className="text-[#71717A]">
+                  {botCount} bot{botCount === 1 ? "" : "s"} in Studio
+                </div>
+                <div className="text-[#059669]">● 100ms / tick cap</div>
+              </div>
             </div>
           </div>
-          <div className="mt-5 flex gap-2.5">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <Link
-              href="/studio"
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#111111] text-[13.5px] font-semibold text-white hover:bg-[#27272A]"
+              href="/arena/battles"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#111111] px-4 text-[13.5px] font-semibold text-white hover:bg-[#27272A]"
             >
-              Open Bot Studio
+              Enter Bot Arena
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/studio/docs/gridpulse"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#E5E5E0] bg-white px-4 text-[13px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+            >
+              Explore Games
             </Link>
           </div>
         </div>
