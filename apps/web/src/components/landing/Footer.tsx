@@ -1,13 +1,8 @@
-"use client";
-
 import React from "react";
+import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
 
-interface FooterProps {
-  onOpenAuth: () => void;
-}
-
-export function Footer({ onOpenAuth }: FooterProps) {
+export function Footer() {
   return (
     <footer className="mt-14 border-t border-[#E5E5E0] bg-white py-12 text-[13.5px] text-[#71717A]">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7">
@@ -58,13 +53,9 @@ export function Footer({ onOpenAuth }: FooterProps) {
               <li><a href="#pricing" className="hover:text-[#111111]">Hiring Leagues</a></li>
               <li><a href="#faq" className="hover:text-[#111111]">FAQ</a></li>
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="hover:text-[#111111]"
-                >
+                <Link href="/sign-in" className="hover:text-[#111111]">
                   Sign in
-                </button>
+                </Link>
               </li>
             </ul>
           </div>

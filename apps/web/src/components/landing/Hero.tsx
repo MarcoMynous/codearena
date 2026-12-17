@@ -1,13 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Trophy } from "lucide-react";
 import { InteractiveShowcase } from "./InteractiveShowcase";
-
-interface HeroProps {
-  onOpenAuth: () => void;
-}
 
 const SPECS = [
   { value: "100ms", label: "Hard per-tick sandbox timeout" },
@@ -16,7 +13,7 @@ const SPECS = [
   { value: "0 Passwords", label: "Better Auth Magic Link sign-in" },
 ];
 
-export function Hero({ onOpenAuth }: HeroProps) {
+export function Hero() {
   const reduced = useReducedMotion();
 
   return (
@@ -45,14 +42,13 @@ export function Hero({ onOpenAuth }: HeroProps) {
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenAuth}
+            <Link
+              href="/sign-in"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#F97316] px-6 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
             >
               Launch Studio Free
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </Link>
             <a
               href="#ladder"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E5E5E0] bg-white px-5 text-[14px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
@@ -65,7 +61,6 @@ export function Hero({ onOpenAuth }: HeroProps) {
 
         <InteractiveShowcase />
 
-        {/* Platform Specs Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {SPECS.map((spec) => (
             <div

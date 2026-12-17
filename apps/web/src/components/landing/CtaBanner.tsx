@@ -1,13 +1,8 @@
-"use client";
-
 import React from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-interface CtaBannerProps {
-  onOpenAuth: () => void;
-}
-
-export function CtaBanner({ onOpenAuth }: CtaBannerProps) {
+export function CtaBanner() {
   return (
     <section className="py-8">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7">
@@ -21,14 +16,13 @@ export function CtaBanner({ onOpenAuth }: CtaBannerProps) {
               your bot claim the GridPulse arena in seconds.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenAuth}
+          <Link
+            href="/sign-in"
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#F97316] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
           >
             Launch Studio Free
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>

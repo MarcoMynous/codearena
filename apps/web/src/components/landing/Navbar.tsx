@@ -1,11 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
-
-interface NavbarProps {
-  onOpenAuth: () => void;
-}
 
 const NAV_LINKS = [
   { href: "#arena", label: "Arena" },
@@ -15,17 +12,17 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export function Navbar({ onOpenAuth }: NavbarProps) {
+export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5E5E0] bg-[#F7F6F3]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-7">
-        <a
-          href="#"
+        <Link
+          href="/"
           className="inline-flex items-center gap-2.5 font-display text-[18px] font-bold tracking-tight text-[#111111]"
         >
           <BrandLogo size={24} />
           <span>CodeArena</span>
-        </a>
+        </Link>
 
         <nav
           aria-label="Primary navigation"
@@ -43,20 +40,18 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="h-9 rounded-lg px-3.5 text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#EFECE6]"
+          <Link
+            href="/sign-in"
+            className="inline-flex h-9 items-center rounded-lg px-3.5 text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#EFECE6]"
           >
             Sign in
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="h-9 rounded-lg bg-[#F97316] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
+          </Link>
+          <Link
+            href="/sign-in"
+            className="inline-flex h-9 items-center rounded-lg bg-[#F97316] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
           >
             Start coding
-          </button>
+          </Link>
         </div>
       </div>
     </header>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 import {
   REGIONAL_PRICING_CATALOG,
@@ -9,11 +10,7 @@ import {
   type RegionCode,
 } from "@codearena/billing";
 
-interface PricingSectionProps {
-  onOpenAuth: () => void;
-}
-
-export function PricingSection({ onOpenAuth }: PricingSectionProps) {
+export function PricingSection() {
   const [region, setRegion] = useState<RegionCode>("NG");
   const [interval, setInterval] = useState<BillingInterval>("month");
 
@@ -137,13 +134,12 @@ export function PricingSection({ onOpenAuth }: PricingSectionProps) {
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="mt-7 h-10 w-full rounded-xl border border-[#E5E5E0] bg-white text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
+            <Link
+              href="/sign-in"
+              className="mt-7 inline-flex h-10 w-full items-center justify-center rounded-xl border border-[#E5E5E0] bg-white text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
             >
               Start free
-            </button>
+            </Link>
           </div>
 
           {/* PRO */}
@@ -194,14 +190,13 @@ export function PricingSection({ onOpenAuth }: PricingSectionProps) {
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenAuth}
+            <Link
+              href="/sign-in"
               className="mt-7 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#F97316] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
             >
               Upgrade to Pro
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </Link>
           </div>
 
           {/* CREATOR */}
@@ -250,13 +245,12 @@ export function PricingSection({ onOpenAuth }: PricingSectionProps) {
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="mt-7 h-10 w-full rounded-xl bg-[#111111] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#27272A]"
+            <Link
+              href="/sign-in"
+              className="mt-7 inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#111111] text-[13.5px] font-semibold text-white transition-colors hover:bg-[#27272A]"
             >
               Join Creator Beta
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -274,13 +268,12 @@ export function PricingSection({ onOpenAuth }: PricingSectionProps) {
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="h-9 rounded-lg border border-[#E5E5E0] bg-[#F7F6F3] px-4 text-[13px] font-semibold text-[#111111] transition-colors hover:bg-[#EFECE6]"
+          <Link
+            href="/sign-in"
+            className="inline-flex h-9 items-center rounded-lg border border-[#E5E5E0] bg-[#F7F6F3] px-4 text-[13px] font-semibold text-[#111111] transition-colors hover:bg-[#EFECE6]"
           >
             Organizations &amp; Edu &rarr;
-          </button>
+          </Link>
         </div>
       </div>
     </section>

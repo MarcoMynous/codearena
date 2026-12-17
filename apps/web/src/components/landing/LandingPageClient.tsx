@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
 import { TopBotsStrip } from "./TopBotsStrip";
@@ -11,26 +9,22 @@ import { PricingSection } from "./PricingSection";
 import { FaqSection } from "./FaqSection";
 import { CtaBanner } from "./CtaBanner";
 import { Footer } from "./Footer";
-import { MagicLinkModal } from "./MagicLinkModal";
 
 export function LandingPageClient() {
-  const [authOpen, setAuthOpen] = useState(false);
-
   return (
     <div className="bg-drafting-grid min-h-screen">
-      <Navbar onOpenAuth={() => setAuthOpen(true)} />
+      <Navbar />
       <main>
-        <Hero onOpenAuth={() => setAuthOpen(true)} />
-        <TopBotsStrip onOpenAuth={() => setAuthOpen(true)} />
+        <Hero />
+        <TopBotsStrip />
         <HowItWorks />
         <CompetitiveModes />
         <CoursesPreview />
-        <PricingSection onOpenAuth={() => setAuthOpen(true)} />
+        <PricingSection />
         <FaqSection />
-        <CtaBanner onOpenAuth={() => setAuthOpen(true)} />
+        <CtaBanner />
       </main>
-      <Footer onOpenAuth={() => setAuthOpen(true)} />
-      <MagicLinkModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <Footer />
     </div>
   );
 }

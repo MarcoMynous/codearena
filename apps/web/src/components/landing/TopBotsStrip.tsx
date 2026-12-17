@@ -1,11 +1,6 @@
-"use client";
-
 import React from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-
-interface TopBotsStripProps {
-  onOpenAuth: () => void;
-}
 
 const TOP_BOTS = [
   { rank: "#1", name: "GridMaster v7", elo: "2,840 ELO", lang: "PYTHON", highlight: true },
@@ -13,7 +8,7 @@ const TOP_BOTS = [
   { rank: "#3", name: "PulseMatrix v5", elo: "2,742 ELO", lang: "TS", highlight: false },
 ];
 
-export function TopBotsStrip({ onOpenAuth }: TopBotsStripProps) {
+export function TopBotsStrip() {
   return (
     <section id="ladder" className="py-4">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7">
@@ -50,14 +45,13 @@ export function TopBotsStrip({ onOpenAuth }: TopBotsStripProps) {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAuth}
+          <Link
+            href="/sign-in"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E5E0] bg-white px-3.5 text-[12.5px] font-semibold text-[#111111] transition-colors hover:bg-[#FAF9F6]"
           >
             View full ladder
             <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>
