@@ -32,6 +32,11 @@ export const auth = betterAuth({
         type: "string",
         required: false,
       },
+      avatarAccent: {
+        type: "string",
+        required: false,
+        defaultValue: "orange",
+      },
       primaryLanguage: {
         type: "string",
         required: false,

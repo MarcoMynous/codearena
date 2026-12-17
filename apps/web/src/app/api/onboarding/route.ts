@@ -12,6 +12,9 @@ const onboardingSchema = z.object({
     .min(3, "Handle must be at least 3 characters")
     .max(20, "Handle must be 20 characters or fewer")
     .regex(/^[a-zA-Z0-9_]+$/, "Only letters, numbers, and underscores are allowed"),
+  avatarAccent: z
+    .enum(["orange", "cobalt", "emerald", "ink", "amber"])
+    .default("orange"),
   primaryLanguage: z.enum(["python", "javascript", "typescript"]),
   skillTier: z.enum(["beginner", "intermediate", "advanced"]),
   primaryGoal: z.enum(["compete", "learn", "organization"]),
@@ -63,6 +66,7 @@ export async function POST(req: Request) {
     .set({
       handle: normalizedHandle,
       name: parsed.data.handle,
+      avatarAccent: parsed.data.avatarAccent,
       primaryLanguage: parsed.data.primaryLanguage,
       skillTier: parsed.data.skillTier,
       primaryGoal: parsed.data.primaryGoal,

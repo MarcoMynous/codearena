@@ -86,15 +86,36 @@ export function MagicLinkModal({ open, onClose }: MagicLinkModalProps) {
         </p>
 
         {sentTo ? (
-          <div className="mt-5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-left text-[13px] text-[#065F46]">
-            <div className="flex items-center gap-2 font-semibold">
-              <CheckCircle2 className="h-4 w-4 text-[#059669]" />
-              Magic Link Sent
+          <div className="mt-5 space-y-3">
+            <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 text-left text-[13px] text-[#065F46]">
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="h-4 w-4 text-[#059669]" />
+                Magic Link Dispatched
+              </div>
+              <p className="mt-1">
+                Check your inbox at{" "}
+                <strong className="font-mono">{sentTo}</strong> and click the
+                single-use link (expires in 10 min).
+              </p>
             </div>
-            <p className="mt-1">
-              Check your inbox at <strong className="font-mono">{sentTo}</strong>{" "}
-              and click the single-use sign-in link to enter CodeArena.
-            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="https://mail.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-[#E5E5E0] bg-white text-[12.5px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+              >
+                Open Gmail &nearr;
+              </a>
+              <a
+                href="https://outlook.live.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-[#E5E5E0] bg-white text-[12.5px] font-semibold text-[#111111] hover:bg-[#FAF9F6]"
+              >
+                Open Outlook &nearr;
+              </a>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-3">

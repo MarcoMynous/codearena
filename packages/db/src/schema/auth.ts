@@ -11,6 +11,7 @@ export const user = pgTable("user", {
 
   // CodeArena Player Identity & Onboarding
   handle: text("handle").unique(),
+  avatarAccent: text("avatar_accent").default("orange"),
   primaryLanguage: text("primary_language").default("python"),
   skillTier: text("skill_tier").default("intermediate"),
   primaryGoal: text("primary_goal").default("compete"),

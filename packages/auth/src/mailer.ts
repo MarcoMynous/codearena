@@ -3,8 +3,8 @@ import nodemailer from "nodemailer";
 function createTransport() {
   const host = process.env.SMTP_HOST || "localhost";
   const port = Number(process.env.SMTP_PORT || "1025");
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
 
   return nodemailer.createTransport({
     host,
