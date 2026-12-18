@@ -73,6 +73,7 @@ export function AppShell({ sectionLabel, user, children }: AppShellProps) {
     { label: "GridPulse API Documentation", href: "/studio/docs/gridpulse", group: "Docs" },
     { label: "FlagHeist API Documentation", href: "/studio/docs/flagheist", group: "Docs" },
     { label: "The Arena — Competition Lobby", href: "/arena", group: "Arena" },
+    { label: "Games Lab — Code Impostor Prototype", href: "/games", group: "Games" },
     { label: "Coding Duel Configuration (A02)", href: "/arena/duels", group: "Arena" },
     { label: "Bot Battle Arena — GridPulse (A03)", href: "/arena/battles", group: "Arena" },
     { label: "FlagHeist Arena — Capture the Flag", href: "/arena/flagheist", group: "Arena" },

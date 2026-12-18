@@ -123,7 +123,15 @@ Legend: `[ ]` Pending · `[/]` In Progress · `[x]` Completed
 
 ---
 
-## Phase 4: Community Game Creator SDK & Marketplace
+## Phase 4: Real-Time Programmable Multiplayer & Community Game Creator SDK
+
+### 4A.1 Real-Time Programmable Multiplayer Prototype (Code Impostor — Multiplayer Lab)
+- [x] Architecture Audit & Security Review documented ([docs/07-phase-4a1-architecture-and-security.md](./07-phase-4a1-architecture-and-security.md))
+- [x] Build zero-eval AST constrained Python expression validator (`packages/sandbox-runner/src/safe-expression.ts` + Vitest suite)
+- [x] Build authoritative 20Hz WebSocket room server (`apps/server/src/lab/*`) with HMAC Better Auth tickets, AABB door collisions, proximity terminal checks & 25s reconnect grace window
+- [x] Build `/games` experimental entry point, room lobby, 60 FPS Canvas 2D top-down world (`CodeImpostorLabCanvas.tsx`), and contextual programming overlay
+- [x] Verify end-to-end with 2 independent authenticated WebSocket clients (`apps/server/src/lab/lab.integration.test.ts`)
+- [x] Add persistent container deployment `apps/server/Dockerfile` for Fly.io / Railway / Render
 
 ### 4.1 Creator SDK (`packages/sdk` → `@codearena/sdk`)
 - [ ] Publish `defineGame()` helper wrapping `GamePlugin<TState, TAction, TFrame>`

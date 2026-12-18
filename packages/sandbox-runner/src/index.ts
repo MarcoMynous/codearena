@@ -175,3 +175,4 @@ export function createIsolatedBotRunner(
 
 
 export * from "./judge";
+export * from "./safe-expression";

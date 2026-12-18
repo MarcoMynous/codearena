@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
@@ -15,12 +17,17 @@
     "@codearena/entitlements": "workspace:*",
     "@codearena/game-core": "workspace:*",
     "@codearena/sandbox-runner": "workspace:*",
+    "@hono/node-server": "^2.1.13",
     "hono": "^4.7.6",
+    "ws": "^8.23.3",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@codearena/tsconfig": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
     "tsx": "^4.19.3",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.2"
   }
 }
